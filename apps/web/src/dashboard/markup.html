@@ -1,0 +1,276 @@
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand"><div class="brand-mark"></div><div><div class="brand-name">bCloud AI</div><div class="brand-sub">for Lumen Apparel</div></div></div>
+    <nav class="nav" id="nav">
+      <button class="nav-item is-active" data-view="overview" data-title="Overview" data-crumb="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Overview</button>
+      <div class="nav-group"><div class="nav-label">Search</div>
+        <button class="nav-item" data-view="analytics" data-title="Search Analytics" data-crumb="Search / Analytics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 18V8M9 18v-7M14 18v-4M19 18v-9"/></svg>Analytics</button>
+        <button class="nav-item" data-view="settings-search" data-title="Search Settings" data-crumb="Search / Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M11 3.5h2l.5 2.2 2 .8 1.9-1.1 1.4 1.4-1.1 1.9.8 2 2.2.5v2l-2.2.5-.8 2 1.1 1.9-1.4 1.4-1.9-1.1-2 .8-.5 2.2h-2l-.5-2.2-2-.8-1.9 1.1-1.4-1.4 1.1-1.9-.8-2L2.5 13v-2l2.2-.5.8-2-1.1-1.9 1.4-1.4 1.9 1.1 2-.8z"/><circle cx="12" cy="12" r="3"/></svg>Search Settings</button>
+        <button class="nav-item" data-view="widget" data-title="Search Widget" data-crumb="Search / Widget"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M7 6.5h.01M10 6.5h.01"/></svg>Widget</button>
+      </div>
+      <div class="nav-group"><div class="nav-label">Catalog</div>
+        <button class="nav-item" data-view="products" data-title="Products" data-crumb="Catalog / Products"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 7l8-4 8 4-8 4-8-4zM4 7v10l8 4 8-4V7M12 11v10"/></svg>Products <span class="count" data-count="products">0</span></button>
+        <button class="nav-item" data-view="stores" data-title="Stores" data-crumb="Catalog / Stores"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 7h16v13H4z"/><path d="M4 7l2-3h12l2 3"/><path d="M9 20v-6h6v6"/></svg>Stores <span class="count" data-count="stores">0</span></button>
+      </div>
+      <div class="nav-group"><div class="nav-label">Account</div>
+        <button class="nav-item" data-view="billing" data-title="Billing &amp; Usage" data-crumb="Account / Billing"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/></svg>Billing</button>
+        <button class="nav-item" data-view="support" data-title="Support" data-crumb="Account / Support"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 11.5a8.5 8.5 0 1 1-3.6-6.9M21 4v5h-5"/></svg>Support <span class="count" data-count="tickets-open">0</span></button>
+        <button class="nav-item" data-view="account" data-title="Settings" data-crumb="Account / Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="9" cy="8" r="3"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><path d="M17 4l1 1M19 8h2"/></svg>Settings</button>
+      </div>
+    </nav>
+    <div class="sb-foot"><div class="avatar">ML</div><div style="flex:1;min-width:0"><div class="who">Venue Marketplace</div><div class="role" id="sbPlan">Owner · Premium plan</div></div>
+      <button class="icon-btn" style="width:30px;height:30px" title="Sign out" aria-label="Sign out"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-2M9 12h11m0 0-3-3m3 3-3 3"/></svg></button>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <button class="icon-btn hamburger" id="hamburger" aria-label="Open menu"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+      <div><div class="page-title" id="pageTitle">Overview</div><div class="page-crumb" id="pageCrumb">Home</div></div>
+      <div class="top-right">
+        <div class="store-wrap">
+          <button class="store-switch" id="storeSwitch"><span class="sdot">L</span><span id="storeLabel">Venue Marketplace</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="m6 9 6 6 6-6"/></svg></button>
+          <div class="store-menu" id="storeMenu"></div>
+        </div>
+        <button class="daterange"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>Last 30 days</button>
+        <button class="icon-btn" aria-label="Notifications"><span class="ndot"></span><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg></button>
+      </div>
+    </header>
+
+    <main class="content">
+      <!-- OVERVIEW -->
+      <section class="view is-active" id="view-overview">
+        <div class="kpis">
+          <div class="card card-pad kpi feature"><div class="lbl"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span> Revenue from search</div><div class="val mono">$84,200</div><div class="foot"><span class="delta up">▲ 18.6%</span><span style="color:rgba(255,255,255,.55)">this month</span></div><svg class="spark" id="sp-rev" viewBox="0 0 88 34" preserveAspectRatio="none"></svg></div>
+          <div class="card card-pad kpi"><div class="lbl"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-3-3"/></svg></span> Searches</div><div class="val mono">52,140</div><div class="foot"><span class="delta up">▲ 9.4%</span><span class="dim">vs last month</span></div><svg class="spark" id="sp-s" viewBox="0 0 88 34" preserveAspectRatio="none"></svg></div>
+          <div class="card card-pad kpi"><div class="lbl"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 11l3 3 8-8M4 12l3 3"/></svg></span> Click-through rate</div><div class="val mono">64.2%</div><div class="foot"><span class="delta up">▲ 3.1pt</span><span class="dim">searches → clicks</span></div><svg class="spark" id="sp-ctr" viewBox="0 0 88 34" preserveAspectRatio="none"></svg></div>
+          <div class="card card-pad kpi"><div class="lbl"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 6h12l-1 9H7zM9 20h.01M15 20h.01M5 6 4 3H2"/></svg></span> Conversion rate</div><div class="val mono">7.8%</div><div class="foot"><span class="delta up">▲ 1.2pt</span><span class="dim">search → order</span></div><svg class="spark" id="sp-cv" viewBox="0 0 88 34" preserveAspectRatio="none"></svg></div>
+        </div>
+        <div class="grid col-2" style="grid-template-columns:1.05fr 1fr;margin-top:16px">
+          <div class="card demo-wrap">
+            <div class="demo-glow"></div>
+            <div class="demo-head"><div class="t"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#fff" stroke-width="1.8"><path d="M6 6h12v12H6z" opacity=".5"/><path d="M9 1.5v3M15 1.5v3M1.5 9h3M19.5 9h3" stroke="#FF6B9D"/></svg>Your AI search, live</div><span class="live"><span class="d"></span>lumen.com</span></div>
+            <div class="demo-stage"><div class="demo-bar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-3-3"/></svg><span class="demo-q" id="demoQ"></span><span class="demo-caret" id="demoCaret"></span></div><div class="demo-results" id="demoResults"></div></div>
+          </div>
+          <div class="card card-pad">
+            <div class="section-head" style="margin-bottom:8px"><div><h2>Search volume</h2><div class="sub" id="volSub">Daily searches · last 30 days</div></div><div class="seg" id="volSeg"><button class="on" data-series="searches">Searches</button><button data-series="conv">Conversions</button></div></div>
+            <svg class="chart" id="chart-vol" viewBox="0 0 600 190" preserveAspectRatio="none" style="height:190px"></svg>
+            <div class="chart-legend" style="margin-top:8px"><span><span class="lg-dot" style="background:var(--ink)"></span><span id="volLegend">Searches</span></span><span class="dim mono">peak 2,340 on Jun 14</span></div>
+          </div>
+        </div>
+        <div class="grid col-2" style="grid-template-columns:1fr 1fr;margin-top:16px">
+          <div class="card card-pad"><div class="section-head"><div><h2>Top searches</h2><div class="sub">Most searched this month</div></div><a class="dim" style="font-size:12px;font-weight:600" href="#" data-jump="analytics">View all →</a></div><div class="feed" id="topSearches"></div></div>
+          <div class="card card-pad" style="border-color:#F2D9C9"><div class="section-head"><div><h2>Searches with no results</h2><div class="sub">Opportunities to fix</div></div><span class="badge b-warn"><span class="d"></span>Action</span></div><div class="feed" id="zeroResults"></div></div>
+        </div>
+      </section>
+
+      <!-- ANALYTICS -->
+      <section class="view" id="view-analytics">
+        <div class="toolbar"><div class="seg" id="anSeg"><button data-range="7">7d</button><button class="on" data-range="30">30d</button><button data-range="90">90d</button></div><button class="btn btn-sm" id="exportReport" style="margin-left:auto">Export report</button></div>
+        <div class="kpis">
+          <div class="card card-pad kpi"><div class="lbl">Total searches</div><div class="val mono" id="anSearches">52,140</div><div class="foot"><span class="delta up">▲ 9.4%</span></div></div>
+          <div class="card card-pad kpi"><div class="lbl">Unique sessions</div><div class="val mono" id="anSessions">31,880</div><div class="foot"><span class="delta up">▲ 6.2%</span></div></div>
+          <div class="card card-pad kpi"><div class="lbl">Avg. response time</div><div class="val mono">142<span style="font-size:14px;color:var(--ink-3)">ms</span></div><div class="foot"><span class="delta down">▼ 18ms</span><span class="dim">faster</span></div></div>
+          <div class="card card-pad kpi"><div class="lbl">Avg. results / search</div><div class="val mono">11.4</div><div class="foot"><span class="dim">max 24</span></div></div>
+        </div>
+        <div class="grid col-2" style="grid-template-columns:1.4fr 1fr;margin-top:16px">
+          <div class="card card-pad"><div class="section-head"><div><h2>Search &amp; conversion trend</h2><div class="sub" id="anChartSub">Last 30 days</div></div></div><svg class="chart" id="chart-an" viewBox="0 0 600 200" preserveAspectRatio="none" style="height:210px"></svg></div>
+          <div class="card card-pad"><div class="section-head"><div><h2>Conversion funnel</h2><div class="sub">This month</div></div></div>
+            <div class="funnel" style="margin-top:8px"><div class="fn"><div class="fn-bar" style="width:100%;background:var(--black)">52,140</div></div><div class="fn-meta">Searches</div><div class="fn"><div class="fn-bar" style="width:64%;background:linear-gradient(90deg,var(--g2a),var(--g1a))">33,474</div></div><div class="fn-meta"><b>Clicks</b> · 64.2% click-through</div><div class="fn"><div class="fn-bar" style="width:18%;background:var(--ink-2)">4,067</div></div><div class="fn-meta"><b>Orders</b> · 7.8% of searches converted</div></div>
+          </div>
+        </div>
+        <div class="card" style="margin-top:16px"><div class="section-head" style="padding:16px 18px 0"><div><h2>Top performing searches</h2></div></div>
+          <div class="tbl-wrap" style="margin-top:10px"><table class="tbl"><thead><tr><th>Query</th><th class="num">Searches</th><th class="num">CTR</th><th class="num">Conversion</th><th class="num">Revenue</th></tr></thead><tbody id="perfRows"></tbody></table></div>
+        </div>
+      </section>
+
+      <!-- SEARCH SETTINGS -->
+      <section class="view" id="view-settings-search">
+        <div class="grid">
+          <div class="card card-pad"><div class="section-head"><div><h2>Search experience</h2><div class="sub">How search behaves on your storefront</div></div></div>
+            <div class="form-grid" style="margin-top:4px">
+              <div class="field"><label>Search placeholder</label><input class="inp" data-setting="placeholder" value="Search for jackets, dresses, gifts…"></div>
+              <div class="field"><label>Storefront language</label><select class="inp" data-setting="language"><option>English (US)</option><option>English (UK)</option><option>French</option><option>German</option></select></div>
+              <div class="field"><label>Maximum results <span class="hint">shown per search</span></label><input class="inp mono" data-setting="maxResults" value="24"></div>
+              <div class="field"><label>No-results message</label><input class="inp" data-setting="noResults" value="No matches — try a different term"></div>
+            </div>
+          </div>
+          <div class="card card-pad"><div class="section-head"><div><h2>AI behaviour</h2><div class="sub">Tune how the AI understands and ranks</div></div></div>
+            <div class="toggle-row"><div class="tr-main"><div class="tr-t">Semantic search</div><div class="tr-s">Understand meaning, not just keywords (e.g. "warm coat" finds parkas)</div></div><span class="tog on" data-setting="semantic" role="switch" aria-checked="true" tabindex="0"></span></div>
+            <div class="toggle-row"><div class="tr-main"><div class="tr-t">Synonym expansion</div><div class="tr-s">Match related terms automatically (sneakers ↔ trainers)</div></div><span class="tog on" data-setting="synonym" role="switch" aria-checked="true" tabindex="0"></span></div>
+            <div class="toggle-row"><div class="tr-main"><div class="tr-t">Typo tolerance</div><div class="tr-s">Forgive misspellings in shopper queries</div></div><span class="tog on" data-setting="typo" role="switch" aria-checked="true" tabindex="0"></span></div>
+            <div class="field" style="margin-top:16px"><label>Prompt template <span class="hint">applied during reranking</span></label><select class="inp" data-setting="template"><option>Apparel Reranker (recommended)</option><option>Default Semantic</option><option>Lumen — Custom Tone</option></select></div>
+            <div class="field" style="margin-top:14px"><label>Custom instructions <span class="hint">optional — guide the AI in your brand voice</span></label><textarea class="inp" data-setting="instructions">Prioritise sustainable and organic-cotton items when relevance is close. Treat "occasion" queries (wedding, party) as dressy intent.</textarea></div>
+          </div>
+          <div class="card card-pad"><div class="section-head"><div><h2>Ranking rules</h2><div class="sub">Business signals layered on top of relevance</div></div></div>
+            <div class="toggle-row"><div class="tr-main"><div class="tr-t">Boost in-stock products</div><div class="tr-s">Rank available inventory above out-of-stock</div></div><span class="tog on" data-setting="boostStock" role="switch" aria-checked="true" tabindex="0"></span></div>
+            <div class="toggle-row"><div class="tr-main"><div class="tr-t">Boost by margin</div><div class="tr-s">Give higher-margin products a slight lift</div></div><span class="tog" data-setting="boostMargin" role="switch" aria-checked="false" tabindex="0"></span></div>
+            <div class="toggle-row"><div class="tr-main"><div class="tr-t">Promote new arrivals</div><div class="tr-s">Surface products added in the last 30 days</div></div><span class="tog on" data-setting="promoteNew" role="switch" aria-checked="true" tabindex="0"></span></div>
+          </div>
+          <div class="card card-pad"><div class="section-head"><div><h2>Synonyms</h2><div class="sub">Map shopper terms to your catalog · driven by no-result searches</div></div></div>
+            <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:4px" id="synList"></div>
+          </div>
+        </div>
+        <div class="save-bar"><span class="dim" style="font-size:12.5px;flex:1">Changes apply to <b style="color:var(--ink)" id="saveStore">Venue Marketplace</b> instantly after saving.</span><button class="btn btn-sm" id="discardSettings">Discard</button><button class="btn btn-dark btn-sm" id="saveSettings">Save changes</button></div>
+      </section>
+
+      <!-- WIDGET -->
+      <section class="view" id="view-widget">
+        <div class="grid col-2" style="grid-template-columns:1.2fr 1fr">
+          <div>
+            <div class="card card-pad"><div class="section-head"><div><h2>Install the widget</h2><div class="sub">Add bCloud AI to your storefront in two steps</div></div><span class="badge b-ok"><span class="d"></span>Installed · v2.4.1</span></div>
+              <div class="step"><div class="step-n">1</div><div><div class="step-t">Paste this snippet before <span class="mono">&lt;/body&gt;</span></div><div class="step-s">On Shopify, add it to <span class="mono">theme.liquid</span>. The script is async and won't block your page.</div></div></div>
+              <div class="code" style="margin:12px 0 4px" id="snippet"><button class="copy-btn" data-copy="snippet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg>Copy</button><span class="tk-cmt">&lt;!-- bCloud AI AI Search --&gt;</span><br><span class="tk-tag">&lt;script</span> <span class="tk-attr">async src</span>=<span class="tk-str">"https://cdn.bCloud AI.ai/widget.js"</span><br>&nbsp;&nbsp;<span class="tk-attr">data-key</span>=<span class="tk-str">"sl_live_8fd2a4c1e7"</span><br>&nbsp;&nbsp;<span class="tk-attr">data-store</span>=<span class="tk-str">"lumen-main"</span><span class="tk-tag">&gt;&lt;/script&gt;</span></div>
+              <div class="step"><div class="step-n">2</div><div><div class="step-t">Point it at your search box</div><div class="step-s">Add <span class="mono">data-bCloud AI</span> to your existing input, or let it replace the default automatically.</div></div></div>
+            </div>
+            <div class="card card-pad" style="margin-top:16px"><div class="section-head"><div><h2>Appearance</h2><div class="sub">Match the widget to your brand · preview updates live</div></div></div>
+              <div class="form-grid">
+                <div class="field"><label>Accent color</label><div class="row" style="gap:8px"><span id="wSwatch" style="width:34px;height:34px;border-radius:8px;background:#E85D1F;border:1px solid var(--line)"></span><input class="inp mono" id="wAccent" value="#E85D1F" style="flex:1"></div></div>
+                <div class="field"><label>Corner radius</label><input class="inp mono" id="wRadius" value="14px"></div>
+                <div class="field"><label>Results layout</label><select class="inp" id="wLayout"><option>List with thumbnails</option><option>Compact</option></select></div>
+                <div class="field"><label>Trigger</label><select class="inp" id="wTrigger"><option>Inline (replace search box)</option><option>Overlay (full-screen)</option></select></div>
+              </div>
+              <div class="toggle-row" style="margin-top:8px"><div class="tr-main"><div class="tr-t">Show product prices</div></div><span class="tog on" id="wPrices" role="switch" aria-checked="true" tabindex="0"></span></div>
+              <div class="toggle-row"><div class="tr-main"><div class="tr-t">Show "bCloud AI" badge</div><div class="tr-s">Available on Growth and above</div></div><span class="tog" id="wBadge" role="switch" aria-checked="false" tabindex="0"></span></div>
+            </div>
+          </div>
+          <div><div class="card card-pad" style="position:sticky;top:84px"><div class="section-head"><div><h2>Live preview</h2></div></div>
+            <div class="pv-frame" id="pvFrame">
+              <div class="pv-bar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-3-3"/></svg><span class="q">summer dress</span></div>
+              <div class="pv-res">
+                <div class="pv-row"><div class="pv-img"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 3l3 3 3-3 4 4-3 3v11H8V10L5 7z"/></svg></div><div style="flex:1"><div class="pv-t">Coastal Midi Dress</div><div class="pv-p">Floral · 4 colors</div></div><div class="mono pv-price" style="font-weight:600;font-size:12.5px">$112</div></div>
+                <div class="pv-row"><div class="pv-img"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 3l3 3 3-3 4 4-3 3v11H8V10L5 7z"/></svg></div><div style="flex:1"><div class="pv-t">Linen Wrap Sundress</div><div class="pv-p">Beige · in stock</div></div><div class="mono pv-price" style="font-weight:600;font-size:12.5px">$89</div></div>
+                <div class="pv-row"><div class="pv-img"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 3l3 3 3-3 4 4-3 3v11H8V10L5 7z"/></svg></div><div style="flex:1"><div class="pv-t">Tiered Maxi Dress</div><div class="pv-p">Navy · new</div></div><div class="mono pv-price" style="font-weight:600;font-size:12.5px">$128</div></div>
+              </div>
+            </div>
+            <div class="dim" style="font-size:11.5px;margin-top:12px;text-align:center">Preview reflects your appearance settings.</div>
+          </div></div>
+        </div>
+      </section>
+
+      <!-- PRODUCTS -->
+      <section class="view" id="view-products">
+        <div class="card card-pad" style="display:flex;align-items:center;gap:16px;margin-bottom:16px" id="syncBanner"></div>
+        <div class="toolbar">
+          <div class="search-inp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-3-3"/></svg><input id="prodSearch" placeholder="Search products"></div>
+          <span class="filter"><select id="fCat"><option value="">Category: All</option><option>Outerwear</option><option>Dresses</option><option>Knitwear</option><option>Tops</option><option>Accessories</option><option>Layering</option></select></span>
+          <span class="filter"><select id="fIndex"><option value="">Index: All</option><option>Indexed</option><option>Pending</option><option>Error</option></select></span>
+        </div>
+        <div class="card"><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Product</th><th>Category</th><th class="num">Price</th><th class="num">Inventory</th><th>Index status</th><th>Updated</th></tr></thead><tbody id="productRows"></tbody></table></div></div>
+      </section>
+
+      <!-- STORES -->
+      <section class="view" id="view-stores">
+        <div class="section-head"><div><h2>Connected stores</h2><div class="sub" id="slotInfo">—</div></div></div>
+        <div class="grid" style="gap:12px" id="storeList"></div>
+        <div class="section-head" style="margin-top:26px"><div><h2>Connect a new store</h2><div class="sub" id="slotRemain">—</div></div></div>
+        <div class="connect-grid">
+          <div class="connect-tile" data-platform="Shopify" data-bg="#95BF47" data-letter="S"><div class="ct-logo" style="background:#95BF47">S</div><div class="ct-name">Shopify</div></div>
+          <div class="connect-tile" data-platform="BigCommerce" data-bg="#34313F" data-letter="B"><div class="ct-logo" style="background:#34313F">B</div><div class="ct-name">BigCommerce</div></div>
+          <div class="connect-tile" data-platform="WooCommerce" data-bg="#96588A" data-letter="W"><div class="ct-logo" style="background:#96588A">W</div><div class="ct-name">WooCommerce</div></div>
+          <div class="connect-tile" data-platform="Magento" data-bg="#EE672F" data-letter="M"><div class="ct-logo" style="background:#EE672F">M</div><div class="ct-name">Magento</div></div>
+          <div class="connect-tile" data-platform="Custom" data-bg="#121214" data-letter="&lt;/&gt;"><div class="ct-logo" style="background:var(--black)">&lt;/&gt;</div><div class="ct-name">Custom / API</div></div>
+        </div>
+      </section>
+
+      <!-- BILLING -->
+      <section class="view" id="view-billing">
+        <div class="grid col-2" style="grid-template-columns:1fr 1.18fr">
+          <div class="card card-pad"><div class="section-head"><div><h2>Current plan</h2></div><span class="badge b-grad" id="planTagBadge">Metered</span></div>
+            <div style="font-size:22px;font-weight:700;letter-spacing:-0.02em" id="planName">Premium</div>
+            <div class="dim" style="font-size:12.5px;margin-top:1px">Purchased plan · usage-based, pay per search</div>
+            <div style="margin-top:16px"><div class="planrate mono"><span id="planRate">$0.40</span> <small>/ 1,000 searches</small></div><div class="dim" style="font-size:12px;margin-top:2px">after <b class="mono" id="planFree">10,000</b> free searches each cycle</div></div>
+            <div class="row" style="gap:8px;margin-top:18px"><button class="btn btn-grad btn-sm" id="changePlan" style="flex:1;justify-content:center">Change plan</button><button class="btn btn-sm" id="updatePay">Payment method</button></div>
+            <div class="divide"></div>
+            <div class="kv"><span class="k">Billing period</span><span class="v">Jun 16 – Jul 16, 2026</span></div>
+            <div class="kv"><span class="k">Payment method</span><span class="v">Visa ···· 4242</span></div>
+            <div class="kv"><span class="k">Next charge</span><span class="v mono" id="nextCharge">Jul 16</span></div>
+          </div>
+          <div class="card card-pad bill">
+            <div class="blbl">Estimated bill this cycle</div>
+            <div class="amt mono" id="billAmt">$16.86</div>
+            <div class="bnote" id="billNote">Premium · based on 52,140 searches so far</div>
+            <div class="lines">
+              <div class="bline"><span class="k">Searches used</span><span class="v" id="lSearches">52,140</span></div>
+              <div class="bline"><span class="k">Included free<span class="free-pill">free tier</span></span><span class="v" id="lFree">10,000</span></div>
+              <div class="bline"><span class="k">Billable searches</span><span class="v" id="lBillable">42,140</span></div>
+              <div class="bline"><span class="k">Rate</span><span class="v" id="lRate">$0.40 / 1,000</span></div>
+              <div class="bline"><span class="k">Billable units (×1,000)</span><span class="v" id="lUnits">42.14</span></div>
+              <div class="bline total"><span class="k">Estimated total</span><span class="v mono" id="lTotal">$16.86</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="card card-pad" style="margin-top:16px">
+          <div class="section-head"><div><h2>Search usage this cycle</h2><div class="sub">Free allowance consumed first, then billable</div></div><span class="badge b-info" id="overPill"><span class="d"></span>Over free tier</span></div>
+          <div class="tier-meta"><span class="muted" style="font-weight:600">Total searches: <span class="mono" id="tTotal">52,140</span></span><span class="dim mono" id="tProjNote">projected ~58,400 by Jul 16</span></div>
+          <div class="tier-bar" id="tierBar"><div class="tier free" id="tierFree" style="width:19%">Free 10,000</div><div class="tier bill" id="tierBill" style="width:81%">Billable 42,140</div></div>
+          <div class="tier-legend"><span><span class="lg-dot" style="background:#2C2C2A"></span>Free allowance — 10,000 searches included</span><span><span class="lg-dot" style="background:linear-gradient(90deg,var(--g1a),var(--g1b))"></span>Billable — charged per 1,000</span></div>
+          <div class="mini-grid"><div class="mini"><div class="ml">Searches used</div><div class="mv mono" id="mUsed">52,140</div></div><div class="mini"><div class="ml">Billable searches</div><div class="mv mono" id="mBillable">42,140</div></div><div class="mini"><div class="ml">Charged so far</div><div class="mv mono" id="mCharged">$16.86</div></div></div>
+        </div>
+        <div class="card card-pad" style="margin-top:16px">
+          <div class="section-head"><div><h2>Estimate your bill</h2><div class="sub">Drag to model a monthly search volume · tap a plan to switch</div></div></div>
+          <div class="slider-top"><div class="slider-val mono"><span id="sVal">52,140</span> <small>searches / month</small></div><div class="dim mono" style="font-size:12.5px"><span id="sBillable">42,140</span> billable</div></div>
+          <input type="range" id="billSlider" min="0" max="200000" step="1000" value="52000">
+          <div class="ticks"><span>0</span><span>50k</span><span>100k</span><span>150k</span><span>200k</span></div>
+          <div class="est-cards">
+            <div class="est active" id="estPremium" data-plan="premium"><div class="en">Premium <span class="tag-active" id="tagPremium">Current</span></div><div class="ecur mono" id="ePremium">$16.86<small>/mo</small></div><div class="ebd" id="ePremiumBd">42.14 units × $0.40</div><div class="erate">$0.40 per 1,000 · 10,000 free</div></div>
+            <div class="est" id="estEnterprise" data-plan="enterprise"><div class="en">Enterprise <span class="tag-active" id="tagEnterprise" style="display:none">Current</span></div><div class="ecur mono" id="eEnterprise">$46.35<small>/mo</small></div><div class="ebd" id="eEnterpriseBd">42.14 units × $1.10</div><div class="erate">$1.10 per 1,000 · 10,000 free</div></div>
+          </div>
+          <div class="dim" id="estDelta" style="font-size:12px;margin-top:14px;text-align:center"></div>
+        </div>
+        <div class="card" style="margin-top:16px"><div class="section-head" style="padding:16px 18px 0"><div><h2>Invoices</h2><div class="sub">Charged on metered usage</div></div><button class="btn btn-sm" id="downloadInvoices">Download all</button></div>
+          <div class="tbl-wrap" style="margin-top:10px"><table class="tbl"><thead><tr><th>Invoice</th><th>Period</th><th class="num">Searches</th><th class="num">Billable</th><th class="num">Amount</th><th>Status</th><th></th></tr></thead><tbody id="invoiceRows"></tbody></table></div>
+        </div>
+        <div class="footnote"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg><span>This page shows a live estimate. Real charges are metered server-side from your <span class="mono">search_logs</span> / <span class="mono">usage_quotas</span> data and reported to Stripe as metered usage at cycle close.</span></div>
+      </section>
+
+      <!-- SUPPORT -->
+      <section class="view" id="view-support">
+        <div class="toolbar"><div class="seg" id="ticketSeg"><button class="on" data-st="">All</button><button data-st="Open">Open</button><button data-st="Pending">Pending</button><button data-st="Resolved">Resolved</button></div><button class="btn btn-dark btn-sm" id="newTicketBtn" style="margin-left:auto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>New ticket</button></div>
+        <div class="card card-pad hide" id="newTicketForm" style="margin-bottom:16px"><div class="section-head"><div><h2>New support ticket</h2></div></div>
+          <div class="form-grid"><div class="field"><label>Subject</label><input class="inp" id="ntSubject" placeholder="Brief summary of the issue"></div><div class="field"><label>Priority</label><select class="inp" id="ntPriority"><option>Low</option><option selected>Medium</option><option>High</option></select></div></div>
+          <div class="field" style="margin-top:14px"><label>Description</label><textarea class="inp" id="ntDesc" placeholder="What's happening, and what did you expect?"></textarea></div>
+          <div class="row" style="gap:9px;margin-top:14px;justify-content:flex-end"><button class="btn btn-sm" id="cancelTicket">Cancel</button><button class="btn btn-dark btn-sm" id="submitTicket">Submit ticket</button></div>
+        </div>
+        <div class="card"><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Ticket</th><th>Subject</th><th>Priority</th><th>Status</th><th>Updated</th></tr></thead><tbody id="ticketRows"></tbody></table></div></div>
+      </section>
+
+      <!-- ACCOUNT SETTINGS -->
+      <section class="view" id="view-account">
+        <div class="card card-pad"><div class="section-head"><div><h2>Company profile</h2></div></div>
+          <div class="form-grid"><div class="field"><label>Company name</label><input class="inp" id="acName" value="Lumen Apparel"></div><div class="field"><label>Owner name</label><input class="inp" id="acOwner" value="Venue Marketplace"></div><div class="field"><label>Email</label><input class="inp" id="acEmail" value="maya@lumen.com"></div><div class="field"><label>Timezone</label><select class="inp"><option>Europe/Stockholm (CET)</option><option>America/New_York (ET)</option><option>UTC</option></select></div></div>
+          <div class="row" style="justify-content:flex-end;margin-top:16px"><button class="btn btn-dark btn-sm" id="saveProfile">Save profile</button></div>
+        </div>
+        <div class="card card-pad" style="margin-top:16px"><div class="section-head"><div><h2>Team</h2><div class="sub">People with access to this workspace</div></div><button class="btn btn-sm" id="inviteMember"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>Invite</button></div><div id="teamList"></div></div>
+        <div class="card card-pad" style="margin-top:16px"><div class="section-head"><div><h2>API keys</h2><div class="sub">For the Search API and widget</div></div><button class="btn btn-sm" id="regenKey">Regenerate</button></div>
+          <div class="code" id="apikey" style="margin-top:4px"><button class="copy-btn" data-copy="apikey"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg>Copy</button><span class="tk-cmt"># Public widget key</span><br><span id="pubKey">sl_live_8fd2a4c1e7b39042</span><br><br><span class="tk-cmt"># Secret API key — keep server-side</span><br><span id="secKey">sk_live_••••••••••••••3f7a</span></div>
+        </div>
+        <div class="card card-pad" style="margin-top:16px"><div class="section-head"><div><h2>Notifications</h2></div></div>
+          <div class="toggle-row"><div class="tr-main"><div class="tr-t">Usage alerts</div><div class="tr-s">Email me at 80% and 100% of plan limits</div></div><span class="tog on" data-notif="usage" role="switch" aria-checked="true" tabindex="0"></span></div>
+          <div class="toggle-row"><div class="tr-main"><div class="tr-t">Weekly search digest</div><div class="tr-s">Top queries, conversions, and missed searches</div></div><span class="tog on" data-notif="digest" role="switch" aria-checked="true" tabindex="0"></span></div>
+          <div class="toggle-row"><div class="tr-main"><div class="tr-t">Sync failures</div><div class="tr-s">Notify me when a product sync errors</div></div><span class="tog on" data-notif="syncFail" role="switch" aria-checked="true" tabindex="0"></span></div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- TICKET DRAWER -->
+<div class="overlay" id="overlay"></div>
+<aside class="drawer" id="tdrawer" aria-hidden="true">
+  <div class="drawer-head"><div style="flex:1;min-width:0"><div style="font-size:16px;font-weight:700" id="tSubject">—</div><div class="dim mono" style="font-size:12px" id="tId">—</div></div>
+    <button class="icon-btn drawer-close" style="width:32px;height:32px" aria-label="Close"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </div>
+  <div class="drawer-body"><div class="row" style="gap:8px;margin-bottom:16px"><span class="badge" id="tPriority"></span><span class="badge" id="tStatus"></span></div><div class="thread" id="tThread"></div></div>
+  <div class="drawer-foot" style="display:flex;flex-direction:column;align-items:stretch;gap:10px"><textarea class="inp" id="tReply" placeholder="Write a reply…" style="min-height:60px"></textarea><div class="row" style="gap:9px"><button class="btn" id="tResolve" style="flex:1;justify-content:center">Mark resolved</button><button class="btn btn-dark" id="tSend" style="flex:1;justify-content:center">Send reply</button></div></div>
+</aside>
+
+<!-- MODAL -->
+<div class="overlay" id="modalOverlay"></div>
+<div class="modal" id="modal" role="dialog" aria-modal="true">
+  <div class="modal-head"><div><h3 id="modalTitle">—</h3><div class="ms" id="modalSub"></div></div><button class="icon-btn modal-close" style="width:30px;height:30px" aria-label="Close"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="modal-body"><div class="form-grid" id="modalForm"></div></div>
+  <div class="modal-foot"><button class="btn modal-close">Cancel</button><button class="btn btn-dark" id="modalSubmit">Save</button></div>
+</div>
+
+<div class="toast" id="toast"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6 9 17l-5-5"/></svg><span id="toastMsg">Done</span></div>

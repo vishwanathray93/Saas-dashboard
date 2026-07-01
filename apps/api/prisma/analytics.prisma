@@ -1,0 +1,470 @@
+generator client {
+  provider        = "prisma-client-js"
+  output          = "../src/generated/analytics"
+  previewFeatures = ["multiSchema"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("ANALYTICS_DATABASE_URL")
+  schemas  = ["analytics"]
+}
+
+model daily_search_stats {
+  id          BigInt    @id @default(autoincrement())
+  tenant_id   String?   @db.Uuid
+  store_id    String?   @db.Uuid
+  stat_date   DateTime? @db.Date
+  searches    BigInt?   @default(0)
+  clicks      BigInt?   @default(0)
+  conversions BigInt?   @default(0)
+  revenue     Decimal?  @default(0) @db.Decimal(14, 2)
+
+  @@unique([tenant_id, store_id, stat_date])
+  @@index([tenant_id, store_id, stat_date], map: "idx_daily_stats")
+  @@schema("analytics")
+}
+
+model popular_searches {
+  id         BigInt    @id @default(autoincrement())
+  tenant_id  String?   @db.Uuid
+  store_id   String?   @db.Uuid
+  query_text String?
+  searches   BigInt?   @default(0)
+  stat_date  DateTime? @db.Date
+
+  @@index([tenant_id, stat_date], map: "idx_popular_searches")
+  @@schema("analytics")
+}
+
+model zero_results_summary {
+  id          BigInt    @id @default(autoincrement())
+  tenant_id   String?   @db.Uuid
+  store_id    String?   @db.Uuid
+  query_text  String?
+  occurrences BigInt?   @default(0)
+  stat_date   DateTime? @db.Date
+
+  @@schema("analytics")
+}
+
+model conversion_summary {
+  id              BigInt    @id @default(autoincrement())
+  tenant_id       String?   @db.Uuid
+  store_id        String?   @db.Uuid
+  summary_date    DateTime? @db.Date
+  add_to_cart     BigInt?   @default(0)
+  checkouts       BigInt?   @default(0)
+  purchases       BigInt?   @default(0)
+  conversion_rate Decimal?  @db.Decimal(6, 2)
+
+  @@schema("analytics")
+}
+
+model ai_requests {
+  id            BigInt          @id @default(autoincrement())
+  tenant_id     String          @db.Uuid
+  store_id      String          @db.Uuid
+  session_id    String?         @db.VarChar(255)
+  provider      String?         @db.VarChar(100)
+  model_name    String?         @db.VarChar(150)
+  request_type  String?         @db.VarChar(100)
+  prompt_hash   String?         @db.VarChar(128)
+  requested_at  DateTime?       @default(now()) @db.Timestamp(6)
+  ai_responses  ai_responses[]
+  cost_tracking cost_tracking[]
+  error_logs    error_logs[]
+  latency_logs  latency_logs[]
+  prompt_logs   prompt_logs[]
+  token_usage   token_usage[]
+
+  @@index([provider], map: "idx_ai_requests_provider")
+  @@index([requested_at], map: "idx_ai_requests_time")
+  @@schema("analytics")
+}
+
+model ai_responses {
+  id               BigInt       @id @default(autoincrement())
+  request_id       BigInt?
+  status           String?      @db.VarChar(30)
+  response_time_ms Int?
+  finish_reason    String?      @db.VarChar(100)
+  created_at       DateTime?    @default(now()) @db.Timestamp(6)
+  ai_requests      ai_requests? @relation(fields: [request_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@schema("analytics")
+}
+
+model api_errors {
+  id            BigInt        @id @default(autoincrement())
+  request_id    BigInt?
+  error_code    String?       @db.VarChar(100)
+  error_message String?
+  stack_trace   String?
+  created_at    DateTime?     @default(now()) @db.Timestamp(6)
+  api_requests  api_requests? @relation(fields: [request_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@schema("analytics")
+}
+
+model api_key_usage {
+  id            BigInt   @id @default(autoincrement())
+  api_key_id    String?  @db.Uuid
+  tenant_id     String?  @db.Uuid
+  usage_date    DateTime @db.Date
+  request_count BigInt?  @default(0)
+  success_count BigInt?  @default(0)
+  failure_count BigInt?  @default(0)
+
+  @@unique([api_key_id, usage_date])
+  @@index([usage_date], map: "idx_api_usage_date")
+  @@schema("analytics")
+}
+
+model api_requests {
+  id                 BigInt          @id @default(autoincrement())
+  tenant_id          String          @db.Uuid
+  store_id           String          @db.Uuid
+  api_key_id         String?         @db.Uuid
+  endpoint           String          @db.VarChar(255)
+  http_method        String          @db.VarChar(10)
+  request_ip         String?         @db.Inet
+  user_agent         String?
+  request_size_bytes Int?
+  requested_at       DateTime?       @default(now()) @db.Timestamp(6)
+  api_errors         api_errors[]
+  api_responses      api_responses[]
+
+  @@index([requested_at], map: "idx_api_requests_time")
+  @@schema("analytics")
+}
+
+model api_responses {
+  id                  BigInt        @id @default(autoincrement())
+  request_id          BigInt?
+  status_code         Int
+  response_time_ms    Int?
+  response_size_bytes Int?
+  responded_at        DateTime?     @default(now()) @db.Timestamp(6)
+  api_requests        api_requests? @relation(fields: [request_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@schema("analytics")
+}
+
+model cost_tracking {
+  id              BigInt       @id @default(autoincrement())
+  request_id      BigInt?
+  provider        String?      @db.VarChar(100)
+  model_name      String?      @db.VarChar(150)
+  prompt_cost     Decimal?     @db.Decimal(12, 6)
+  completion_cost Decimal?     @db.Decimal(12, 6)
+  total_cost      Decimal?     @db.Decimal(12, 6)
+  currency        String?      @default("USD") @db.Char(3)
+  ai_requests     ai_requests? @relation(fields: [request_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@schema("analytics")
+}
+
+model daily_ai_stats {
+  id        BigInt    @id @default(autoincrement())
+  tenant_id String?   @db.Uuid
+  stat_date DateTime? @db.Date
+  requests  BigInt?   @default(0)
+  tokens    BigInt?   @default(0)
+  cost      Decimal?  @default(0) @db.Decimal(12, 4)
+
+  @@unique([tenant_id, stat_date])
+  @@schema("analytics")
+}
+
+model embedding_usage {
+  id                   BigInt    @id @default(autoincrement())
+  tenant_id            String?   @db.Uuid
+  provider             String?   @db.VarChar(100)
+  model_name           String?   @db.VarChar(150)
+  embeddings_generated Int?      @default(0)
+  created_at           DateTime? @default(now()) @db.Timestamp(6)
+
+  @@schema("analytics")
+}
+
+model error_logs {
+  id            BigInt       @id @default(autoincrement())
+  request_id    BigInt?
+  error_code    String?      @db.VarChar(100)
+  error_message String?
+  created_at    DateTime?    @default(now()) @db.Timestamp(6)
+  ai_requests   ai_requests? @relation(fields: [request_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@schema("analytics")
+}
+
+model hourly_ai_stats {
+  id        BigInt    @id @default(autoincrement())
+  tenant_id String?   @db.Uuid
+  stat_hour DateTime? @db.Timestamp(6)
+  requests  BigInt?   @default(0)
+  tokens    BigInt?   @default(0)
+  cost      Decimal?  @default(0) @db.Decimal(12, 4)
+
+  @@unique([tenant_id, stat_hour])
+  @@schema("analytics")
+}
+
+model hourly_search_stats {
+  id          BigInt    @id @default(autoincrement())
+  tenant_id   String?   @db.Uuid
+  store_id    String?   @db.Uuid
+  stat_hour   DateTime? @db.Timestamp(6)
+  searches    BigInt?   @default(0)
+  clicks      BigInt?   @default(0)
+  conversions BigInt?   @default(0)
+  revenue     Decimal?  @default(0) @db.Decimal(14, 2)
+
+  @@unique([tenant_id, store_id, stat_hour])
+  @@schema("analytics")
+}
+
+model latency_logs {
+  id          BigInt       @id @default(autoincrement())
+  request_id  BigInt?
+  stage       String?      @db.VarChar(100)
+  latency_ms  Int?
+  created_at  DateTime?    @default(now()) @db.Timestamp(6)
+  ai_requests ai_requests? @relation(fields: [request_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@schema("analytics")
+}
+
+model merchant_summary {
+  id        BigInt    @id @default(autoincrement())
+  tenant_id String?   @db.Uuid
+  stat_date DateTime? @db.Date
+  searches  BigInt?
+  revenue   Decimal?  @db.Decimal(14, 2)
+  ai_cost   Decimal?  @db.Decimal(12, 4)
+
+  @@schema("analytics")
+}
+
+model model_usage {
+  id         BigInt    @id @default(autoincrement())
+  provider   String?   @db.VarChar(100)
+  model_name String?   @db.VarChar(150)
+  requests   BigInt?   @default(0)
+  usage_date DateTime? @db.Date
+
+  @@index([usage_date], map: "idx_model_usage_date")
+  @@schema("analytics")
+}
+
+model monthly_search_stats {
+  id          BigInt    @id @default(autoincrement())
+  tenant_id   String?   @db.Uuid
+  store_id    String?   @db.Uuid
+  stat_month  DateTime? @db.Date
+  searches    BigInt?   @default(0)
+  clicks      BigInt?   @default(0)
+  conversions BigInt?   @default(0)
+  revenue     Decimal?  @default(0) @db.Decimal(14, 2)
+
+  @@unique([tenant_id, store_id, stat_month])
+  @@schema("analytics")
+}
+
+model popular_categories {
+  id            BigInt    @id @default(autoincrement())
+  tenant_id     String?   @db.Uuid
+  store_id      String?   @db.Uuid
+  category_name String?   @db.VarChar(255)
+  searches      BigInt?   @default(0)
+  stat_date     DateTime? @db.Date
+
+  @@schema("analytics")
+}
+
+model popular_products {
+  id                  BigInt    @id @default(autoincrement())
+  tenant_id           String?   @db.Uuid
+  store_id            String?   @db.Uuid
+  product_external_id String?   @db.VarChar(255)
+  score               Decimal?  @db.Decimal(10, 4)
+  stat_date           DateTime? @db.Date
+
+  @@schema("analytics")
+}
+
+model prompt_logs {
+  id             BigInt       @id @default(autoincrement())
+  request_id     BigInt?
+  prompt_text    String?
+  prompt_version String?      @db.VarChar(50)
+  created_at     DateTime?    @default(now()) @db.Timestamp(6)
+  ai_requests    ai_requests? @relation(fields: [request_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@schema("analytics")
+}
+
+model provider_usage {
+  id             BigInt    @id @default(autoincrement())
+  provider       String?   @db.VarChar(100)
+  total_requests BigInt?   @default(0)
+  total_tokens   BigInt?   @default(0)
+  usage_date     DateTime? @db.Date
+
+  @@schema("analytics")
+}
+
+model queue_logs {
+  id           BigInt    @id @default(autoincrement())
+  queue_name   String?   @db.VarChar(150)
+  message_id   String?   @db.VarChar(255)
+  status       String?   @db.VarChar(30)
+  created_at   DateTime? @default(now()) @db.Timestamp(6)
+  processed_at DateTime? @db.Timestamp(6)
+
+  @@schema("analytics")
+}
+
+model rate_limit_events {
+  id            BigInt    @id @default(autoincrement())
+  api_key_id    String?   @db.Uuid
+  tenant_id     String?   @db.Uuid
+  endpoint      String?   @db.VarChar(255)
+  limit_name    String?   @db.VarChar(100)
+  current_usage Int?
+  limit_value   Int?
+  occurred_at   DateTime? @default(now()) @db.Timestamp(6)
+
+  @@schema("analytics")
+}
+
+model reranking_logs {
+  id                 BigInt    @id @default(autoincrement())
+  tenant_id          String?   @db.Uuid
+  model_name         String?   @db.VarChar(150)
+  documents_reranked Int?
+  latency_ms         Int?
+  created_at         DateTime? @default(now()) @db.Timestamp(6)
+
+  @@schema("analytics")
+}
+
+model search_performance {
+  id             BigInt    @id @default(autoincrement())
+  tenant_id      String?   @db.Uuid
+  store_id       String?   @db.Uuid
+  stat_date      DateTime? @db.Date
+  avg_latency_ms Int?
+  p95_latency_ms Int?
+  p99_latency_ms Int?
+
+  @@schema("analytics")
+}
+
+model store_summary {
+  id        BigInt    @id @default(autoincrement())
+  tenant_id String?   @db.Uuid
+  store_id  String?   @db.Uuid
+  stat_date DateTime? @db.Date
+  searches  BigInt?
+  revenue   Decimal?  @db.Decimal(14, 2)
+
+  @@schema("analytics")
+}
+
+model sync_logs {
+  id                BigInt    @id @default(autoincrement())
+  tenant_id         String?   @db.Uuid
+  store_id          String?   @db.Uuid
+  sync_type         String?   @db.VarChar(100)
+  records_processed Int?      @default(0)
+  records_failed    Int?      @default(0)
+  duration_ms       Int?
+  created_at        DateTime? @default(now()) @db.Timestamp(6)
+
+  @@schema("analytics")
+}
+
+model system_events {
+  id          BigInt    @id @default(autoincrement())
+  event_name  String?   @db.VarChar(150)
+  severity    String?   @db.VarChar(30)
+  source      String?   @db.VarChar(150)
+  details     Json?     @default("{}")
+  occurred_at DateTime? @default(now()) @db.Timestamp(6)
+
+  @@index([occurred_at], map: "idx_system_events_time")
+  @@schema("analytics")
+}
+
+model tenant_summary {
+  id             BigInt    @id @default(autoincrement())
+  tenant_id      String?   @db.Uuid
+  stat_date      DateTime? @db.Date
+  total_stores   Int?
+  total_searches BigInt?
+  total_revenue  Decimal?  @db.Decimal(14, 2)
+
+  @@schema("analytics")
+}
+
+model token_usage {
+  id                BigInt       @id @default(autoincrement())
+  request_id        BigInt?
+  prompt_tokens     Int?         @default(0)
+  completion_tokens Int?         @default(0)
+  total_tokens      Int?         @default(0)
+  ai_requests       ai_requests? @relation(fields: [request_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@schema("analytics")
+}
+
+model user_activity {
+  id              BigInt    @id @default(autoincrement())
+  tenant_id       String?   @db.Uuid
+  store_id        String?   @db.Uuid
+  stat_date       DateTime? @db.Date
+  active_users    BigInt?
+  new_users       BigInt?
+  returning_users BigInt?
+
+  @@schema("analytics")
+}
+
+model vector_search_logs {
+  id            BigInt    @id @default(autoincrement())
+  tenant_id     String?   @db.Uuid
+  query_text    String?
+  matches_found Int?
+  latency_ms    Int?
+  created_at    DateTime? @default(now()) @db.Timestamp(6)
+
+  @@schema("analytics")
+}
+
+model webhook_logs {
+  id            BigInt    @id @default(autoincrement())
+  tenant_id     String?   @db.Uuid
+  store_id      String?   @db.Uuid
+  provider      String?   @db.VarChar(100)
+  event_name    String?   @db.VarChar(150)
+  status        String?   @db.VarChar(30)
+  response_code Int?
+  received_at   DateTime? @default(now()) @db.Timestamp(6)
+
+  @@schema("analytics")
+}
+
+model worker_jobs {
+  id           BigInt                        @id @default(autoincrement())
+  worker_name  String?                       @db.VarChar(150)
+  job_type     String?                       @db.VarChar(100)
+  status       Unsupported("worker_status")? @default(dbgenerated("'Queued'::worker_status"))
+  started_at   DateTime?                     @db.Timestamp(6)
+  completed_at DateTime?                     @db.Timestamp(6)
+  duration_ms  Int?
+
+  @@index([status], map: "idx_worker_jobs_status")
+  @@schema("analytics")
+}

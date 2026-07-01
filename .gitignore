@@ -1,0 +1,66 @@
+# Node
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Build
+.next/
+dist/
+build/
+coverage/
+out/
+
+# Turbo
+.turbo/
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# Logs
+logs/
+*.log
+
+# Prisma
+prisma/*.db
+*.sqlite
+.zip/
+bCloud-AI.zip/
+# OS
+.DS_Store
+Thumbs.db
+# Ignore zip files
+*.zip
+# IDE
+.vscode/
+.idea/
+
+# Cache
+.cache/
+.parcel-cache/
+
+# Docker
+docker-data/
+postgres-data/
+redis-data/
+
+# Uploads
+uploads/
+tmp/
+
+# Generated
+generated/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Misc
+*.pem
+*.key
+*.crt

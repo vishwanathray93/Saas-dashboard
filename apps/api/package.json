@@ -1,0 +1,29 @@
+{
+  "name": "ai-search-dashboard-api",
+  "private": true,
+  "version": "0.3.0",
+  "description": "Client Portal API for the Multi-Tenant AI Search SaaS — Express, Prisma (dashboard reads) + node-postgres (auth/seed), reading the real multi-schema databases.",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "seed": "node seed/seed.js",
+    "prisma:generate": "prisma generate --schema prisma/saas.prisma && prisma generate --schema prisma/search.prisma && prisma generate --schema prisma/analytics.prisma",
+    "prisma:pull": "prisma db pull --schema prisma/saas.prisma && prisma db pull --schema prisma/search.prisma && prisma db pull --schema prisma/analytics.prisma",
+    "create:client": "node scripts/create-client.js",
+    "create:demo": "node scripts/create-demo.js"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.19.3",
+    "axios": "^1.18.1",
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.6",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "jsonwebtoken": "^9.0.2",
+    "pg": "^8.12.0"
+  },
+  "devDependencies": {
+    "prisma": "^6.19.3"
+  }
+}

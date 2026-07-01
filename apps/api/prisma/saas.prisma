@@ -1,0 +1,1386 @@
+generator client {
+  provider        = "prisma-client-js"
+  output          = "../src/generated/saas"
+  previewFeatures = ["multiSchema"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("SAAS_DATABASE_URL")
+  schemas  = ["api", "audit", "auth", "billing", "dashboard", "notification", "store", "support", "system", "tenant"]
+}
+
+model users {
+  id                                                 String                         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenant_id                                          String?                        @db.Uuid
+  first_name                                         String?                        @db.VarChar(100)
+  last_name                                          String?                        @db.VarChar(100)
+  email                                              String                         @unique @db.Citext
+  password_hash                                      String
+  phone                                              String?                        @db.VarChar(30)
+  status                                             Unsupported("account_status")? @default(dbgenerated("'Pending'::account_status"))
+  user_type                                          Unsupported("user_type")?      @default(dbgenerated("'Viewer'::user_type"))
+  email_verified                                     Boolean?                       @default(false)
+  two_factor_enabled                                 Boolean?                       @default(false)
+  last_login_at                                      DateTime?                      @db.Timestamp(6)
+  created_at                                         DateTime?                      @default(now()) @db.Timestamp(6)
+  updated_at                                         DateTime?                      @default(now()) @db.Timestamp(6)
+  deleted_at                                         DateTime?                      @db.Timestamp(6)
+  activity_logs                                      activity_logs[]
+  audit_logs                                         audit_logs[]
+  api_tokens                                         api_tokens[]
+  email_verifications                                email_verifications[]
+  login_history                                      login_history[]
+  password_resets                                    password_resets[]
+  refresh_tokens                                     refresh_tokens[]
+  two_factor_auth                                    two_factor_auth?
+  user_roles                                         user_roles[]
+  user_sessions                                      user_sessions[]
+  tenants_users_tenant_idTotenants                   tenants?                       @relation("users_tenant_idTotenants", fields: [tenant_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_users_tenant")
+  report_exports                                     report_exports[]
+  saved_reports                                      saved_reports[]
+  notifications                                      notifications[]
+  store_status_logs                                  store_status_logs[]
+  store_users                                        store_users[]
+  support_messages                                   support_messages[]
+  support_tickets_support_tickets_assigned_toTousers support_tickets[]              @relation("support_tickets_assigned_toTousers")
+  support_tickets_support_tickets_user_idTousers     support_tickets[]              @relation("support_tickets_user_idTousers")
+  ticket_activity                                    ticket_activity[]
+  ticket_attachments                                 ticket_attachments[]
+  export_jobs                                        export_jobs[]
+  team_members                                       team_members[]
+  tenants_tenants_owner_user_idTousers               tenants[]                      @relation("tenants_owner_user_idTousers")
+  workspace_members                                  workspace_members[]
+
+  @@index([email], map: "idx_users_email")
+  @@index([tenant_id], map: "idx_users_tenant")
+  @@schema("auth")
+}
+
+model tenants {
+  id                                 String                         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name                               String                         @db.VarChar(255)
+  slug                               String                         @unique @db.VarChar(255)
+  status                             Unsupported("account_status")? @default(dbgenerated("'Pending'::account_status"))
+  owner_user_id                      String?                        @db.Uuid
+  company_name                       String?                        @db.VarChar(255)
+  website                            String?                        @db.VarChar(255)
+  logo_url                           String?
+  timezone                           String?                        @default("UTC") @db.VarChar(100)
+  currency_code                      String?                        @default("USD") @db.Char(3)
+  created_at                         DateTime?                      @default(now()) @db.Timestamp(6)
+  updated_at                         DateTime?                      @default(now()) @db.Timestamp(6)
+  deleted_at                         DateTime?                      @db.Timestamp(6)
+  api_keys                           api_keys[]
+  api_usage_summary                  api_usage_summary[]
+  usage_quotas                       usage_quotas[]
+  activity_logs                      activity_logs[]
+  audit_logs                         audit_logs[]
+  users_users_tenant_idTotenants     users[]                        @relation("users_tenant_idTotenants")
+  invoices                           invoices[]
+  payment_methods                    payment_methods[]
+  subscriptions                      subscriptions[]
+  dashboard_ai_usage                 dashboard_ai_usage[]
+  dashboard_daily_stats              dashboard_daily_stats[]
+  dashboard_monthly_stats            dashboard_monthly_stats[]
+  dashboard_product_stats            dashboard_product_stats[]
+  dashboard_search_stats             dashboard_search_stats[]
+  saved_reports                      saved_reports[]
+  notifications                      notifications[]
+  stores                             stores[]
+  support_tickets                    support_tickets[]
+  export_jobs                        export_jobs[]
+  invitations                        invitations[]
+  teams                              teams[]
+  tenant_addresses                   tenant_addresses[]
+  tenant_contacts                    tenant_contacts[]
+  tenant_domains                     tenant_domains[]
+  tenant_settings                    tenant_settings?
+  users_tenants_owner_user_idTousers users?                         @relation("tenants_owner_user_idTousers", fields: [owner_user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_tenant_owner")
+  workspaces                         workspaces[]
+
+  @@index([slug], map: "idx_tenants_slug")
+  @@schema("tenant")
+}
+
+model stores {
+  id                    String                         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenant_id             String                         @db.Uuid
+  workspace_id          String?                        @db.Uuid
+  name                  String                         @db.VarChar(255)
+  platform              Unsupported("platform_type")
+  status                Unsupported("account_status")? @default(dbgenerated("'Active'::account_status"))
+  primary_domain        String?                        @db.VarChar(255)
+  admin_url             String?
+  timezone              String?                        @default("UTC") @db.VarChar(100)
+  currency_code         String?                        @default("USD") @db.Char(3)
+  locale                String?                        @default("en") @db.VarChar(20)
+  is_live               Boolean?                       @default(false)
+  created_at            DateTime?                      @default(now()) @db.Timestamp(6)
+  updated_at            DateTime?                      @default(now()) @db.Timestamp(6)
+  deleted_at            DateTime?                      @db.Timestamp(6)
+  api_keys              api_keys[]
+  store_integrations    store_integrations[]
+  activity_logs         activity_logs[]
+  dashboard_store_stats dashboard_store_stats[]
+  store_branches        store_branches[]
+  store_currencies      store_currencies[]
+  store_domains         store_domains[]
+  store_languages       store_languages[]
+  store_locations       store_locations[]
+  store_preferences     store_preferences?
+  store_settings        store_settings?
+  store_status_logs     store_status_logs[]
+  store_sync_status     store_sync_status?
+  store_tags            store_tags[]
+  store_users           store_users[]
+  tenants               tenants                        @relation(fields: [tenant_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  workspaces            workspaces?                    @relation(fields: [workspace_id], references: [id], onUpdate: NoAction)
+  support_tickets       support_tickets[]
+
+  @@index([platform], map: "idx_store_platform")
+  @@index([tenant_id], map: "idx_store_tenant")
+  @@index([workspace_id], map: "idx_store_workspace")
+  @@schema("store")
+}
+
+model store_sync_status {
+  id                  String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  store_id            String?   @unique @db.Uuid
+  last_product_sync   DateTime? @db.Timestamp(6)
+  last_inventory_sync DateTime? @db.Timestamp(6)
+  last_order_sync     DateTime? @db.Timestamp(6)
+  sync_status         String?   @db.VarChar(50)
+  updated_at          DateTime? @default(now()) @db.Timestamp(6)
+  stores              stores?   @relation(fields: [store_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@schema("store")
+}
+
+model api_keys {
+  id                  String                         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenant_id           String?                        @db.Uuid
+  store_id            String?                        @db.Uuid
+  name                String                         @db.VarChar(255)
+  api_key             String                         @unique @db.VarChar(255)
+  api_secret_hash     String
+  status              Unsupported("api_key_status")? @default(dbgenerated("'Active'::api_key_status"))
+  expires_at          DateTime?                      @db.Timestamp(6)
+  last_used_at        DateTime?                      @db.Timestamp(6)
+  created_at          DateTime?                      @default(now()) @db.Timestamp(6)
+  updated_at          DateTime?                      @default(now()) @db.Timestamp(6)
+  api_key_permissions api_key_permissions[]
+  stores              stores?                        @relation(fields: [store_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  tenants             tenants?                       @relation(fields: [tenant_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  api_rate_limits     api_rate_limits[]
+  api_request_logs    api_request_logs[]
+  api_whitelist_ips   api_whitelist_ips[]
+
+  @@index([tenant_id], map: "idx_api_keys_tenant")
+  @@schema("api")
+}
+
+model support_tickets {
+  id                                       String                          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenant_id                                String?                         @db.Uuid
+  store_id                                 String?                         @db.Uuid
+  user_id                                  String?                         @db.Uuid
+  category_id                              String?                         @db.Uuid
+  ticket_number                            String                          @unique @db.VarChar(100)
+  subject                                  String?                         @db.VarChar(255)
+  description                              String?
+  priority                                 Unsupported("ticket_priority")? @default(dbgenerated("'Medium'::ticket_priority"))
+  status                                   Unsupported("ticket_status")?   @default(dbgenerated("'Open'::ticket_status"))
+  assigned_to                              String?                         @db.Uuid
+  created_at                               DateTime?                       @default(now()) @db.Timestamp(6)
+  updated_at                               DateTime?                       @default(now()) @db.Timestamp(6)
+  support_messages                         support_messages[]
+  users_support_tickets_assigned_toTousers users?                          @relation("support_tickets_assigned_toTousers", fields: [assigned_to], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  support_categories                       support_categories?             @relation(fields: [category_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  stores                                   stores?                         @relation(fields: [store_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  tenants                                  tenants?                        @relation(fields: [tenant_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  users_support_tickets_user_idTousers     users?                          @relation("support_tickets_user_idTousers", fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  ticket_activity                          ticket_activity[]
+  ticket_attachments                       ticket_attachments[]
+
+  @@index([tenant_id], map: "idx_ticket_tenant")
+  @@schema("support")
+}
+
+model support_messages {
+  id              String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  ticket_id       String?          @db.Uuid
+  sender_id       String?          @db.Uuid
+  message         String
+  is_internal     Boolean?         @default(false)
+  created_at      DateTime?        @default(now()) @db.Timestamp(6)
+  users           users?           @relation(fields: [sender_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  support_tickets support_tickets? @relation(fields: [ticket_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@schema("support")
+}
+
+model api_credentials {
+  id                   String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  store_integration_id String?             @db.Uuid
+  api_key              String?
+  api_secret           String?
+  client_id            String?
+  client_secret        String?
+  metadata             Json?               @default("{}")
+  created_at           DateTime?           @default(now()) @db.Timestamp(6)
+  updated_at           DateTime?           @default(now()) @db.Timestamp(6)
+  store_integrations   store_integrations? @relation(fields: [store_integration_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@schema("api")
+}
+
+model api_key_permissions {
+  api_key_id    String      @db.Uuid
+  permission_id String      @db.Uuid
+  api_keys      api_keys    @relation(fields: [api_key_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  permissions   permissions @relation(fields: [permission_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([api_key_id, permission_id])
+  @@schema("api")
+}
+
+model api_rate_limits {
+  id                  String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  api_key_id          String?   @db.Uuid
+  requests_per_minute Int?
+  requests_per_hour   Int?
+  requests_per_day    Int?
+  created_at          DateTime? @default(now()) @db.Timestamp(6)
+  api_keys            api_keys? @relation(fields: [api_key_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@schema("api")
+}
+
+model api_request_logs {
+  id               BigInt    @id @default(autoincrement())
+  api_key_id       String?   @db.Uuid
+  endpoint         String?   @db.VarChar(255)
+  method           String?   @db.VarChar(10)
+  request_ip       String?   @db.Inet
+  status_code      Int?
+  response_time_ms Int?
+  request_size     Int?
+  response_size    Int?
+  created_at       DateTime? @default(now()) @db.Timestamp(6)
+  api_keys         api_keys? @relation(fields: [api_key_id], references: [id], onUpdate: NoAction)
+
+  @@index([api_key_id], map: "idx_api_logs_key")
+  @@schema("api")
+}
+
+model api_usage_summary {
+  id                  String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenant_id           String?  @db.Uuid
+  usage_date          DateTime @db.Date
+  total_requests      BigInt?  @default(0)
+  successful_requests BigInt?  @default(0)
+  failed_requests     BigInt?  @default(0)
+  average_response_ms Int?     @default(0)
+  tenants             tenants? @relation(fields: [tenant_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([tenant_id, usage_date])
+  @@index([usage_date], map: "idx_api_usage_date")
+  @@schema("api")
+}
+
+model api_whitelist_ips {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  api_key_id  String?   @db.Uuid
+  ip_address  String    @db.Inet
+  description String?   @db.VarChar(255)
+  created_at  DateTime? @default(now()) @db.Timestamp(6)
+  api_keys    api_keys? @relation(fields: [api_key_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@schema("api")
+}
+
+model integration_logs {
+  id                   BigInt              @id @default(autoincrement())
+  store_integration_id String?             @db.Uuid
+  log_level            String?             @db.VarChar(20)
+  message              String?
+  metadata             Json?
+  created_at           DateTime?           @default(now()) @db.Timestamp(6)
+  store_integrations   store_integrations? @relation(fields: [store_integration_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@schema("api")
+}
+
+model integrations {
+  id                 String                       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name               String                       @unique @db.VarChar(100)
+  platform           Unsupported("platform_type")
+  version            String?                      @db.VarChar(20)
+  description        String?
+  is_active          Boolean?                     @default(true)
+  created_at         DateTime?                    @default(now()) @db.Timestamp(6)
+  updated_at         DateTime?                    @default(now()) @db.Timestamp(6)
+  store_integrations store_integrations[]
+
+  @@schema("api")
+}
+
+model oauth_tokens {
+  id                   String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  store_integration_id String?             @db.Uuid
+  access_token         String
+  refresh_token        String?
+  token_type           String?             @db.VarChar(50)
+  scopes               String?
+  expires_at           DateTime?           @db.Timestamp(6)
+  created_at           DateTime?           @default(now()) @db.Timestamp(6)
+  updated_at           DateTime?           @default(now()) @db.Timestamp(6)
+  store_integrations   store_integrations? @relation(fields: [store_integration_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@schema("api")
+}
+
+model quota_history {
+  id           BigInt        @id @default(autoincrement())
+  quota_id     String?       @db.Uuid
+  usage_delta  BigInt?
+  event_type   String?       @db.VarChar(100)
+  reference_id String?       @db.VarChar(255)
+  created_at   DateTime?     @default(now()) @db.Timestamp(6)
+  usage_quotas usage_quotas? @relation(fields: [quota_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@schema("api")
+}
+
+model quota_usage {
+  id            String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  quota_id      String?       @db.Uuid
+  current_usage BigInt?       @default(0)
+  last_reset_at DateTime?     @default(now()) @db.Timestamp(6)
+  updated_at    DateTime?     @default(now()) @db.Timestamp(6)
+  usage_quotas  usage_quotas? @relation(fields: [quota_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@schema("api")
+}
+
+model store_integrations {
+  id               String                         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  store_id         String                         @db.Uuid
+  integration_id   String                         @db.Uuid
+  status           Unsupported("account_status")? @default(dbgenerated("'Active'::account_status"))
+  connected_at     DateTime?                      @default(now()) @db.Timestamp(6)
+  disconnected_at  DateTime?                      @db.Timestamp(6)
+  api_credentials  api_credentials[]
+  integration_logs integration_logs[]
+  oauth_tokens     oauth_tokens[]
+  integrations     integrations                   @relation(fields: [integration_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  stores           stores                         @relation(fields: [store_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  sync_jobs        sync_jobs[]
+  webhooks         webhooks[]
+
+  @@unique([store_id, integration_id])
+  @@index([store_id], map: "idx_store_integrations_store")
+  @@schema("api")
+}
+
+model sync_failures {
+  id            BigInt     @id @default(autoincrement())
+  sync_job_id   String?    @db.Uuid
+  entity_type   String?    @db.VarChar(100)
+  entity_id     String?    @db.VarChar(255)
+  error_message String?
+  retry_count   Int?       @default(0)
+  created_at    DateTime?  @default(now()) @db.Timestamp(6)
+  sync_jobs     sync_jobs? @relation(fields: [sync_job_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@schema("api")
+}
+
+model sync_history {
+  id           BigInt     @id @default(autoincrement())
+  sync_job_id  String?    @db.Uuid
+  entity_type  String?    @db.VarChar(100)
+  entity_id    String?    @db.VarChar(255)
+  action       String?    @db.VarChar(50)
+  status       String?    @db.VarChar(50)
+  message      String?
+  processed_at DateTime?  @default(now()) @db.Timestamp(6)
+  sync_jobs    sync_jobs? @relation(fields: [sync_job_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@schema("api")
+}
+
+model sync_jobs {
+  id                   String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  store_integration_id String?             @db.Uuid
+  job_type             String?             @db.VarChar(100)
+  status               String?             @db.VarChar(50)
+  started_at           DateTime?           @db.Timestamp(6)
+  completed_at         DateTime?           @db.Timestamp(6)
+  records_processed    Int?                @default(0)
+  error_message        String?
+  created_at           DateTime?           @default(now()) @db.Timestamp(6)
+  sync_failures        sync_failures[]
+  sync_history         sync_history[]
+  store_integrations   store_integrations? @relation(fields: [store_integration_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([store_integration_id], map: "idx_sync_jobs_store")
+  @@schema("api")
+}
+
+model usage_alerts {
+  id                String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  quota_id          String?       @db.Uuid
+  threshold_percent Int?
+  notified          Boolean?      @default(false)
+  notified_at       DateTime?     @db.Timestamp(6)
+  usage_quotas      usage_quotas? @relation(fields: [quota_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@schema("api")
+}
+
+model usage_quotas {
+  id              String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenant_id       String?         @db.Uuid
+  subscription_id String?         @db.Uuid
+  quota_type      String          @db.VarChar(100)
+  quota_limit     BigInt
+  reset_period    String?         @default("Monthly") @db.VarChar(30)
+  created_at      DateTime?       @default(now()) @db.Timestamp(6)
+  quota_history   quota_history[]
+  quota_usage     quota_usage[]
+  usage_alerts    usage_alerts[]
+  subscriptions   subscriptions?  @relation(fields: [subscription_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  tenants         tenants?        @relation(fields: [tenant_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([tenant_id, quota_type])
+  @@schema("api")
+}
+
+model webhook_deliveries {
+  id            BigInt                         @id @default(autoincrement())
+  webhook_id    String?                        @db.Uuid
+  event_id      String?                        @db.VarChar(255)
+  payload       Json?
+  response_code Int?
+  response_body String?
+  status        Unsupported("webhook_status")?
+  delivered_at  DateTime?                      @default(now()) @db.Timestamp(6)
+  webhooks      webhooks?                      @relation(fields: [webhook_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@schema("api")
+}
+
+model webhooks {
+  id                   String                         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  store_integration_id String?                        @db.Uuid
+  event_name           String                         @db.VarChar(150)
+  callback_url         String
+  external_webhook_id  String?                        @db.VarChar(255)
+  status               Unsupported("webhook_status")? @default(dbgenerated("'Pending'::webhook_status"))
+  created_at           DateTime?                      @default(now()) @db.Timestamp(6)
+  updated_at           DateTime?                      @default(now()) @db.Timestamp(6)
+  webhook_deliveries   webhook_deliveries[]
+  store_integrations   store_integrations?            @relation(fields: [store_integration_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([store_integration_id], map: "idx_webhooks_store")
+  @@schema("api")
+}
+
+model activity_logs {
+  id          BigInt    @id @default(autoincrement())
+  tenant_id   String?   @db.Uuid
+  user_id     String?   @db.Uuid
+  store_id    String?   @db.Uuid
+  module      String?   @db.VarChar(100)
+  action      String?   @db.VarChar(100)
+  entity_type String?   @db.VarChar(100)
+  entity_id   String?   @db.VarChar(255)
+  ip_address  String?   @db.Inet
+  user_agent  String?
+  metadata    Json?     @default("{}")
+  created_at  DateTime? @default(now()) @db.Timestamp(6)
+  stores      stores?   @relation(fields: [store_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  tenants     tenants?  @relation(fields: [tenant_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  users       users?    @relation(fields: [user_id], references: [id], onUpdate: NoAction)
+
+  @@index([tenant_id], map: "idx_activity_tenant")
+  @@schema("audit")
+}
+
+model audit_logs {
+  id         BigInt    @id @default(autoincrement())
+  tenant_id  String?   @db.Uuid
+  user_id    String?   @db.Uuid
+  table_name String?   @db.VarChar(150)
+  record_id  String?   @db.VarChar(255)
+  operation  String?   @db.VarChar(20)
+  old_data   Json?
+  new_data   Json?
+  created_at DateTime? @default(now()) @db.Timestamp(6)
+  tenants    tenants?  @relation(fields: [tenant_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  users      users?    @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([tenant_id], map: "idx_audit_tenant")
+  @@schema("audit")
+}
+
+model api_tokens {
+  id           String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id      String?   @db.Uuid
+  name         String?   @db.VarChar(255)
+  token_hash   String    @unique
+  last_used_at DateTime? @db.Timestamp(6)
+  expires_at   DateTime? @db.Timestamp(6)
+  revoked      Boolean?  @default(false)
+  created_at   DateTime? @default(now()) @db.Timestamp(6)
+  users        users?    @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@schema("auth")
+}
+
+model email_verifications {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id     String?   @db.Uuid
+  token       String    @unique
+  expires_at  DateTime? @db.Timestamp(6)
+  verified_at DateTime? @db.Timestamp(6)
+  created_at  DateTime? @default(now()) @db.Timestamp(6)
+  users       users?    @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@schema("auth")
+}
+
+model login_history {
+  id             BigInt    @id @default(autoincrement())
+  user_id        String?   @db.Uuid
+  email          String?   @db.Citext
+  ip_address     String?   @db.Inet
+  user_agent     String?
+  success        Boolean?
+  failure_reason String?
+  logged_in_at   DateTime? @default(now()) @db.Timestamp(6)
+  users          users?    @relation(fields: [user_id], references: [id], onUpdate: NoAction)
+
+  @@schema("auth")
+}
+
+model password_resets {
+  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id    String?   @db.Uuid
+  token      String    @unique
+  expires_at DateTime? @db.Timestamp(6)
+  used_at    DateTime? @db.Timestamp(6)
+  created_at DateTime? @default(now()) @db.Timestamp(6)
+  users      users?    @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@schema("auth")
+}
+
+model permissions {
+  id                  String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  module              String                @db.VarChar(100)
+  action              String                @db.VarChar(100)
+  description         String?
+  created_at          DateTime?             @default(now()) @db.Timestamp(6)
+  api_key_permissions api_key_permissions[]
+  role_permissions    role_permissions[]
+
+  @@unique([module, action])
+  @@schema("auth")
+}
+
+model refresh_tokens {
+  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id    String?   @db.Uuid
+  token      String    @unique
+  expires_at DateTime  @db.Timestamp(6)
+  revoked    Boolean?  @default(false)
+  created_at DateTime? @default(now()) @db.Timestamp(6)
+  users      users?    @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@schema("auth")
+}
+
+model role_permissions {
+  role_id       String      @db.Uuid
+  permission_id String      @db.Uuid
+  permissions   permissions @relation(fields: [permission_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  roles         roles       @relation(fields: [role_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([role_id, permission_id])
+  @@schema("auth")
+}
+
+model roles {
+  id                String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name              String              @unique @db.VarChar(100)
+  description       String?
+  is_system         Boolean?            @default(false)
+  created_at        DateTime?           @default(now()) @db.Timestamp(6)
+  updated_at        DateTime?           @default(now()) @db.Timestamp(6)
+  role_permissions  role_permissions[]
+  user_roles        user_roles[]
+  store_users       store_users[]
+  invitations       invitations[]
+  workspace_members workspace_members[]
+
+  @@schema("auth")
+}
+
+model two_factor_auth {
+  id             String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id        String?   @unique @db.Uuid
+  secret         String?
+  recovery_codes Json?
+  enabled        Boolean?  @default(false)
+  created_at     DateTime? @default(now()) @db.Timestamp(6)
+  updated_at     DateTime? @default(now()) @db.Timestamp(6)
+  users          users?    @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@schema("auth")
+}
+
+model user_roles {
+  user_id String @db.Uuid
+  role_id String @db.Uuid
+  roles   roles  @relation(fields: [role_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  users   users  @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([user_id, role_id])
+  @@schema("auth")
+}
+
+model user_sessions {
+  id            String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id       String?   @db.Uuid
+  refresh_token String?
+  ip_address    String?   @db.Inet
+  user_agent    String?
+  expires_at    DateTime? @db.Timestamp(6)
+  revoked       Boolean?  @default(false)
+  created_at    DateTime? @default(now()) @db.Timestamp(6)
+  users         users?    @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@schema("auth")
+}
+
+model coupons {
+  id                   String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  code                 String?                @unique @db.VarChar(100)
+  description          String?
+  discount_type        String?                @db.VarChar(30)
+  discount_value       Decimal?               @db.Decimal(10, 2)
+  valid_from           DateTime?              @db.Timestamp(6)
+  valid_to             DateTime?              @db.Timestamp(6)
+  max_redemptions      Int?
+  subscription_coupons subscription_coupons[]
+
+  @@schema("billing")
+}
+
+model feature_limits {
+  id          String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  plan_id     String? @db.Uuid
+  limit_key   String? @db.VarChar(150)
+  limit_value BigInt?
+  plans       plans?  @relation(fields: [plan_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([plan_id, limit_key])
+  @@schema("billing")
+}
+
+model invoice_items {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  invoice_id  String?   @db.Uuid
+  description String?
+  quantity    Decimal?  @db.Decimal(10, 2)
+  unit_price  Decimal?  @db.Decimal(12, 2)
+  total       Decimal?  @db.Decimal(12, 2)
+  invoices    invoices? @relation(fields: [invoice_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@schema("billing")
+}
+
+model invoices {
+  id             String                         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenant_id      String?                        @db.Uuid
+  invoice_number String?                        @unique @db.VarChar(100)
+  subtotal       Decimal?                       @db.Decimal(12, 2)
+  tax            Decimal?                       @db.Decimal(12, 2)
+  total          Decimal?                       @db.Decimal(12, 2)
+  currency       String?                        @db.Char(3)
+  status         Unsupported("payment_status")?
+  issued_at      DateTime?                      @db.Timestamp(6)
+  due_at         DateTime?                      @db.Timestamp(6)
+  paid_at        DateTime?                      @db.Timestamp(6)
+  invoice_items  invoice_items[]
+  tenants        tenants?                       @relation(fields: [tenant_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  tax_records    tax_records[]
+
+  @@index([tenant_id], map: "idx_invoice_tenant")
+  @@schema("billing")
+}
+
+model payment_methods {
+  id                   String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenant_id            String?                @db.Uuid
+  provider             String?                @db.VarChar(50)
+  type                 String?                @db.VarChar(50)
+  token                String?
+  last4                String?                @db.VarChar(4)
+  brand                String?                @db.VarChar(50)
+  expiry_month         Int?
+  expiry_year          Int?
+  is_default           Boolean?               @default(false)
+  created_at           DateTime?              @default(now()) @db.Timestamp(6)
+  tenants              tenants?               @relation(fields: [tenant_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  payment_transactions payment_transactions[]
+
+  @@schema("billing")
+}
+
+model payment_transactions {
+  id                      String                         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  subscription_id         String?                        @db.Uuid
+  payment_method_id       String?                        @db.Uuid
+  provider_transaction_id String?                        @db.VarChar(255)
+  amount                  Decimal?                       @db.Decimal(12, 2)
+  currency                String?                        @db.Char(3)
+  status                  Unsupported("payment_status")?
+  paid_at                 DateTime?                      @db.Timestamp(6)
+  created_at              DateTime?                      @default(now()) @db.Timestamp(6)
+  payment_methods         payment_methods?               @relation(fields: [payment_method_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  subscriptions           subscriptions?                 @relation(fields: [subscription_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  refunds                 refunds[]
+
+  @@schema("billing")
+}
+
+model plan_features {
+  id            String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  plan_id       String? @db.Uuid
+  feature_name  String  @db.VarChar(150)
+  feature_key   String  @db.VarChar(150)
+  feature_value String? @db.VarChar(255)
+  plans         plans?  @relation(fields: [plan_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([plan_id, feature_key])
+  @@schema("billing")
+}
+
+model plans {
+  id                                                        String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name                                                      String                 @unique @db.VarChar(150)
+  code                                                      String                 @unique @db.VarChar(100)
+  description                                               String?
+  monthly_price                                             Decimal?               @db.Decimal(10, 2)
+  yearly_price                                              Decimal?               @db.Decimal(10, 2)
+  trial_days                                                Int?                   @default(14)
+  is_active                                                 Boolean?               @default(true)
+  created_at                                                DateTime?              @default(now()) @db.Timestamp(6)
+  updated_at                                                DateTime?              @default(now()) @db.Timestamp(6)
+  feature_limits                                            feature_limits[]
+  plan_features                                             plan_features[]
+  subscription_history_subscription_history_new_planToplans subscription_history[] @relation("subscription_history_new_planToplans")
+  subscription_history_subscription_history_old_planToplans subscription_history[] @relation("subscription_history_old_planToplans")
+  subscriptions                                             subscriptions[]
+
+  @@schema("billing")
+}
+
+model refunds {
+  id                   String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  transaction_id       String?               @db.Uuid
+  amount               Decimal?              @db.Decimal(12, 2)
+  reason               String?
+  refunded_at          DateTime?             @default(now()) @db.Timestamp(6)
+  payment_transactions payment_transactions? @relation(fields: [transaction_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@schema("billing")
+}
+
+model subscription_coupons {
+  subscription_id String        @db.Uuid
+  coupon_id       String        @db.Uuid
+  coupons         coupons       @relation(fields: [coupon_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  subscriptions   subscriptions @relation(fields: [subscription_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([subscription_id, coupon_id])
+  @@schema("billing")
+}
+
+model subscription_history {
+  id                                         BigInt         @id @default(autoincrement())
+  subscription_id                            String?        @db.Uuid
+  old_plan                                   String?        @db.Uuid
+  new_plan                                   String?        @db.Uuid
+  action                                     String?        @db.VarChar(100)
+  changed_at                                 DateTime?      @default(now()) @db.Timestamp(6)
+  plans_subscription_history_new_planToplans plans?         @relation("subscription_history_new_planToplans", fields: [new_plan], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  plans_subscription_history_old_planToplans plans?         @relation("subscription_history_old_planToplans", fields: [old_plan], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  subscriptions                              subscriptions? @relation(fields: [subscription_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@schema("billing")
+}
+
+model subscriptions {
+  id                   String                              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenant_id            String?                             @db.Uuid
+  plan_id              String?                             @db.Uuid
+  status               Unsupported("subscription_status")? @default(dbgenerated("'Trial'::subscription_status"))
+  billing_cycle        Unsupported("billing_cycle")?       @default(dbgenerated("'Monthly'::billing_cycle"))
+  starts_at            DateTime?                           @db.Timestamp(6)
+  ends_at              DateTime?                           @db.Timestamp(6)
+  cancelled_at         DateTime?                           @db.Timestamp(6)
+  auto_renew           Boolean?                            @default(true)
+  created_at           DateTime?                           @default(now()) @db.Timestamp(6)
+  updated_at           DateTime?                           @default(now()) @db.Timestamp(6)
+  usage_quotas         usage_quotas[]
+  payment_transactions payment_transactions[]
+  subscription_coupons subscription_coupons[]
+  subscription_history subscription_history[]
+  plans                plans?                              @relation(fields: [plan_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  tenants              tenants?                            @relation(fields: [tenant_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([tenant_id], map: "idx_subscription_tenant")
+  @@schema("billing")
+}
+
+model tax_records {
+  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  invoice_id String?   @db.Uuid
+  tax_name   String?   @db.VarChar(100)
+  tax_rate   Decimal?  @db.Decimal(6, 2)
+  tax_amount Decimal?  @db.Decimal(12, 2)
+  invoices   invoices? @relation(fields: [invoice_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@schema("billing")
+}
+
+model dashboard_ai_usage {
+  id                String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenant_id         String?   @db.Uuid
+  usage_date        DateTime? @db.Date
+  prompt_tokens     BigInt?   @default(0)
+  completion_tokens BigInt?   @default(0)
+  total_tokens      BigInt?   @default(0)
+  estimated_cost    Decimal?  @default(0) @db.Decimal(12, 4)
+  tenants           tenants?  @relation(fields: [tenant_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([tenant_id, usage_date])
+  @@schema("dashboard")
+}
+
+model dashboard_daily_stats {
+  id             String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenant_id      String?   @db.Uuid
+  stat_date      DateTime  @db.Date
+  total_searches BigInt?   @default(0)
+  total_clicks   BigInt?   @default(0)
+  total_orders   BigInt?   @default(0)
+  total_revenue  Decimal?  @default(0) @db.Decimal(14, 2)
+  ai_requests    BigInt?   @default(0)
+  api_requests   BigInt?   @default(0)
+  created_at     DateTime? @default(now()) @db.Timestamp(6)
+  tenants        tenants?  @relation(fields: [tenant_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([tenant_id, stat_date])
+  @@index([tenant_id, stat_date], map: "idx_dash_daily")
+  @@schema("dashboard")
+}
+
+model dashboard_monthly_stats {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenant_id      String?  @db.Uuid
+  stat_month     DateTime @db.Date
+  total_searches BigInt?  @default(0)
+  total_clicks   BigInt?  @default(0)
+  total_orders   BigInt?  @default(0)
+  total_revenue  Decimal? @default(0) @db.Decimal(14, 2)
+  ai_requests    BigInt?  @default(0)
+  api_requests   BigInt?  @default(0)
+  tenants        tenants? @relation(fields: [tenant_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([tenant_id, stat_month])
+  @@index([tenant_id, stat_month], map: "idx_dash_monthly")
+  @@schema("dashboard")
+}
+
+model dashboard_product_stats {
+  id                  String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenant_id           String?  @db.Uuid
+  product_external_id String?  @db.VarChar(255)
+  product_name        String?
+  views               BigInt?  @default(0)
+  clicks              BigInt?  @default(0)
+  orders              BigInt?  @default(0)
+  revenue             Decimal? @default(0) @db.Decimal(14, 2)
+  tenants             tenants? @relation(fields: [tenant_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@schema("dashboard")
+}
+
+model dashboard_search_stats {
+  id               String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenant_id        String?   @db.Uuid
+  search_query     String?
+  search_count     BigInt?   @default(0)
+  click_count      BigInt?   @default(0)
+  conversion_count BigInt?   @default(0)
+  revenue          Decimal?  @default(0) @db.Decimal(14, 2)
+  last_searched_at DateTime? @db.Timestamp(6)
+  tenants          tenants?  @relation(fields: [tenant_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@schema("dashboard")
+}
+
+model dashboard_store_stats {
+  id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  store_id  String?   @db.Uuid
+  stat_date DateTime? @db.Date
+  searches  BigInt?   @default(0)
+  clicks    BigInt?   @default(0)
+  orders    BigInt?   @default(0)
+  revenue   Decimal?  @default(0) @db.Decimal(14, 2)
+  stores    stores?   @relation(fields: [store_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([store_id, stat_date])
+  @@index([store_id, stat_date], map: "idx_dash_store")
+  @@schema("dashboard")
+}
+
+model report_exports {
+  id            String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  report_id     String?        @db.Uuid
+  file_name     String?        @db.VarChar(255)
+  file_url      String?
+  format        String?        @db.VarChar(20)
+  exported_by   String?        @db.Uuid
+  exported_at   DateTime?      @default(now()) @db.Timestamp(6)
+  users         users?         @relation(fields: [exported_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  saved_reports saved_reports? @relation(fields: [report_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@schema("dashboard")
+}
+
+model saved_reports {
+  id             String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenant_id      String?          @db.Uuid
+  report_name    String?          @db.VarChar(255)
+  report_type    String?          @db.VarChar(100)
+  filters        Json?            @default("{}")
+  created_by     String?          @db.Uuid
+  created_at     DateTime?        @default(now()) @db.Timestamp(6)
+  report_exports report_exports[]
+  users          users?           @relation(fields: [created_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  tenants        tenants?         @relation(fields: [tenant_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@schema("dashboard")
+}
+
+model notification_logs {
+  id               BigInt         @id @default(autoincrement())
+  notification_id  String?        @db.Uuid
+  provider         String?        @db.VarChar(100)
+  response_code    String?        @db.VarChar(50)
+  response_message String?
+  created_at       DateTime?      @default(now()) @db.Timestamp(6)
+  notifications    notifications? @relation(fields: [notification_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@schema("notification")
+}
+
+model notification_queue {
+  id              String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  notification_id String?        @db.Uuid
+  scheduled_at    DateTime?      @db.Timestamp(6)
+  attempts        Int?           @default(0)
+  processed       Boolean?       @default(false)
+  processed_at    DateTime?      @db.Timestamp(6)
+  notifications   notifications? @relation(fields: [notification_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@schema("notification")
+}
+
+model notification_templates {
+  id            String                           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name          String                           @unique @db.VarChar(150)
+  type          Unsupported("notification_type")
+  subject       String?                          @db.VarChar(255)
+  body          String
+  variables     Json?                            @default("{}")
+  is_active     Boolean?                         @default(true)
+  created_at    DateTime?                        @default(now()) @db.Timestamp(6)
+  updated_at    DateTime?                        @default(now()) @db.Timestamp(6)
+  notifications notifications[]
+
+  @@schema("notification")
+}
+
+model notifications {
+  id                     String                            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenant_id              String?                           @db.Uuid
+  user_id                String?                           @db.Uuid
+  template_id            String?                           @db.Uuid
+  type                   Unsupported("notification_type")?
+  title                  String?                           @db.VarChar(255)
+  message                String?
+  status                 String?                           @default("Pending") @db.VarChar(30)
+  sent_at                DateTime?                         @db.Timestamp(6)
+  read_at                DateTime?                         @db.Timestamp(6)
+  metadata               Json?                             @default("{}")
+  created_at             DateTime?                         @default(now()) @db.Timestamp(6)
+  notification_logs      notification_logs[]
+  notification_queue     notification_queue[]
+  notification_templates notification_templates?           @relation(fields: [template_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  tenants                tenants?                          @relation(fields: [tenant_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  users                  users?                            @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([user_id], map: "idx_notifications_user")
+  @@schema("notification")
+}
+
+model store_branches {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  store_id    String?   @db.Uuid
+  branch_name String?   @db.VarChar(255)
+  code        String?   @db.VarChar(100)
+  active      Boolean?  @default(true)
+  created_at  DateTime? @default(now()) @db.Timestamp(6)
+  stores      stores?   @relation(fields: [store_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@schema("store")
+}
+
+model store_currencies {
+  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  store_id        String?  @db.Uuid
+  currency_code   String?  @db.Char(3)
+  currency_symbol String?  @db.VarChar(10)
+  is_default      Boolean? @default(false)
+  stores          stores?  @relation(fields: [store_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@schema("store")
+}
+
+model store_domains {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  store_id    String    @db.Uuid
+  domain      String    @unique @db.VarChar(255)
+  is_primary  Boolean?  @default(false)
+  ssl_enabled Boolean?  @default(true)
+  verified    Boolean?  @default(false)
+  created_at  DateTime? @default(now()) @db.Timestamp(6)
+  stores      stores    @relation(fields: [store_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@schema("store")
+}
+
+model store_languages {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  store_id      String?  @db.Uuid
+  language_code String?  @db.VarChar(10)
+  language_name String?  @db.VarChar(100)
+  is_default    Boolean? @default(false)
+  stores        stores?  @relation(fields: [store_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@schema("store")
+}
+
+model store_locations {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  store_id    String?   @db.Uuid
+  name        String?   @db.VarChar(255)
+  address     String?
+  city        String?   @db.VarChar(100)
+  state       String?   @db.VarChar(100)
+  country     String?   @db.VarChar(100)
+  postal_code String?   @db.VarChar(30)
+  created_at  DateTime? @default(now()) @db.Timestamp(6)
+  stores      stores?   @relation(fields: [store_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@schema("store")
+}
+
+model store_preferences {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  store_id    String?   @unique @db.Uuid
+  preferences Json?     @default("{}")
+  created_at  DateTime? @default(now()) @db.Timestamp(6)
+  updated_at  DateTime? @default(now()) @db.Timestamp(6)
+  stores      stores?   @relation(fields: [store_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@schema("store")
+}
+
+model store_settings {
+  id                String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  store_id          String?   @unique @db.Uuid
+  search_enabled    Boolean?  @default(true)
+  analytics_enabled Boolean?  @default(true)
+  ai_enabled        Boolean?  @default(true)
+  settings          Json?     @default("{}")
+  created_at        DateTime? @default(now()) @db.Timestamp(6)
+  updated_at        DateTime? @default(now()) @db.Timestamp(6)
+  stores            stores?   @relation(fields: [store_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@schema("store")
+}
+
+model store_status_logs {
+  id         BigInt                         @id @default(autoincrement())
+  store_id   String?                        @db.Uuid
+  old_status Unsupported("account_status")?
+  new_status Unsupported("account_status")?
+  changed_by String?                        @db.Uuid
+  changed_at DateTime?                      @default(now()) @db.Timestamp(6)
+  users      users?                         @relation(fields: [changed_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  stores     stores?                        @relation(fields: [store_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@schema("store")
+}
+
+model store_tags {
+  id       String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  store_id String? @db.Uuid
+  tag_name String? @db.VarChar(100)
+  stores   stores? @relation(fields: [store_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([store_id, tag_name])
+  @@schema("store")
+}
+
+model store_users {
+  store_id String  @db.Uuid
+  user_id  String  @db.Uuid
+  role_id  String? @db.Uuid
+  roles    roles?  @relation(fields: [role_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  stores   stores  @relation(fields: [store_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  users    users   @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([store_id, user_id])
+  @@schema("store")
+}
+
+model support_categories {
+  id              String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name            String            @unique @db.VarChar(150)
+  description     String?
+  support_tickets support_tickets[]
+
+  @@schema("support")
+}
+
+model ticket_activity {
+  id              BigInt           @id @default(autoincrement())
+  ticket_id       String?          @db.Uuid
+  action          String?          @db.VarChar(100)
+  old_value       String?
+  new_value       String?
+  changed_by      String?          @db.Uuid
+  changed_at      DateTime?        @default(now()) @db.Timestamp(6)
+  users           users?           @relation(fields: [changed_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  support_tickets support_tickets? @relation(fields: [ticket_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@schema("support")
+}
+
+model ticket_attachments {
+  id              String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  ticket_id       String?          @db.Uuid
+  uploaded_by     String?          @db.Uuid
+  file_name       String?          @db.VarChar(255)
+  file_url        String?
+  file_size       BigInt?
+  created_at      DateTime?        @default(now()) @db.Timestamp(6)
+  support_tickets support_tickets? @relation(fields: [ticket_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  users           users?           @relation(fields: [uploaded_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@schema("support")
+}
+
+model export_jobs {
+  id           String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenant_id    String?   @db.Uuid
+  report_name  String?   @db.VarChar(255)
+  format       String?   @db.VarChar(20)
+  status       String?   @db.VarChar(30)
+  file_url     String?
+  requested_by String?   @db.Uuid
+  requested_at DateTime? @default(now()) @db.Timestamp(6)
+  completed_at DateTime? @db.Timestamp(6)
+  users        users?    @relation(fields: [requested_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  tenants      tenants?  @relation(fields: [tenant_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@schema("system")
+}
+
+model feature_flags {
+  id           String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  feature_key  String    @unique @db.VarChar(150)
+  feature_name String?   @db.VarChar(255)
+  description  String?
+  enabled      Boolean?  @default(true)
+  created_at   DateTime? @default(now()) @db.Timestamp(6)
+  updated_at   DateTime? @default(now()) @db.Timestamp(6)
+
+  @@schema("system")
+}
+
+model scheduled_jobs {
+  id              String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  job_name        String?   @db.VarChar(255)
+  cron_expression String?   @db.VarChar(100)
+  enabled         Boolean?  @default(true)
+  last_run_at     DateTime? @db.Timestamp(6)
+  next_run_at     DateTime? @db.Timestamp(6)
+  created_at      DateTime? @default(now()) @db.Timestamp(6)
+
+  @@schema("system")
+}
+
+model system_health {
+  id           String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  service_name String?   @db.VarChar(100)
+  status       String?   @db.VarChar(30)
+  message      String?
+  checked_at   DateTime? @default(now()) @db.Timestamp(6)
+
+  @@schema("system")
+}
+
+model system_settings {
+  id            String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  setting_key   String    @unique @db.VarChar(150)
+  setting_value Json?     @default("{}")
+  description   String?
+  updated_at    DateTime? @default(now()) @db.Timestamp(6)
+
+  @@schema("system")
+}
+
+model invitations {
+  id           String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenant_id    String?     @db.Uuid
+  workspace_id String?     @db.Uuid
+  email        String      @db.Citext
+  invited_role String?     @db.Uuid
+  token        String      @unique @db.VarChar(255)
+  expires_at   DateTime?   @db.Timestamp(6)
+  accepted_at  DateTime?   @db.Timestamp(6)
+  created_at   DateTime?   @default(now()) @db.Timestamp(6)
+  roles        roles?      @relation(fields: [invited_role], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  tenants      tenants?    @relation(fields: [tenant_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  workspaces   workspaces? @relation(fields: [workspace_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@schema("tenant")
+}
+
+model team_members {
+  team_id String @db.Uuid
+  user_id String @db.Uuid
+  teams   teams  @relation(fields: [team_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  users   users  @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([team_id, user_id])
+  @@schema("tenant")
+}
+
+model teams {
+  id           String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenant_id    String?        @db.Uuid
+  workspace_id String?        @db.Uuid
+  name         String         @db.VarChar(255)
+  description  String?
+  created_at   DateTime?      @default(now()) @db.Timestamp(6)
+  updated_at   DateTime?      @default(now()) @db.Timestamp(6)
+  team_members team_members[]
+  tenants      tenants?       @relation(fields: [tenant_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  workspaces   workspaces?    @relation(fields: [workspace_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([workspace_id], map: "idx_team_workspace")
+  @@schema("tenant")
+}
+
+model tenant_addresses {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenant_id   String?   @db.Uuid
+  address1    String?   @db.VarChar(255)
+  address2    String?   @db.VarChar(255)
+  city        String?   @db.VarChar(120)
+  state       String?   @db.VarChar(120)
+  postal_code String?   @db.VarChar(30)
+  country     String?   @db.VarChar(120)
+  created_at  DateTime? @default(now()) @db.Timestamp(6)
+  tenants     tenants?  @relation(fields: [tenant_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@schema("tenant")
+}
+
+model tenant_contacts {
+  id           String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenant_id    String?   @db.Uuid
+  contact_name String?   @db.VarChar(255)
+  email        String?   @db.Citext
+  phone        String?   @db.VarChar(30)
+  is_primary   Boolean?  @default(false)
+  created_at   DateTime? @default(now()) @db.Timestamp(6)
+  tenants      tenants?  @relation(fields: [tenant_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@schema("tenant")
+}
+
+model tenant_domains {
+  id                 String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenant_id          String?   @db.Uuid
+  domain             String    @unique @db.VarChar(255)
+  verified           Boolean?  @default(false)
+  verification_token String?   @db.VarChar(255)
+  created_at         DateTime? @default(now()) @db.Timestamp(6)
+  tenants            tenants?  @relation(fields: [tenant_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@schema("tenant")
+}
+
+model tenant_settings {
+  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenant_id  String    @unique @db.Uuid
+  settings   Json      @default("{}")
+  created_at DateTime? @default(now()) @db.Timestamp(6)
+  updated_at DateTime? @default(now()) @db.Timestamp(6)
+  tenants    tenants   @relation(fields: [tenant_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@schema("tenant")
+}
+
+model workspace_members {
+  workspace_id String     @db.Uuid
+  user_id      String     @db.Uuid
+  role_id      String?    @db.Uuid
+  roles        roles?     @relation(fields: [role_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  users        users      @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  workspaces   workspaces @relation(fields: [workspace_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([workspace_id, user_id])
+  @@schema("tenant")
+}
+
+model workspaces {
+  id                String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenant_id         String?             @db.Uuid
+  name              String              @db.VarChar(255)
+  description       String?
+  is_default        Boolean?            @default(false)
+  created_at        DateTime?           @default(now()) @db.Timestamp(6)
+  updated_at        DateTime?           @default(now()) @db.Timestamp(6)
+  stores            stores[]
+  invitations       invitations[]
+  teams             teams[]
+  workspace_members workspace_members[]
+  tenants           tenants?            @relation(fields: [tenant_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([tenant_id], map: "idx_workspace_tenant")
+  @@schema("tenant")
+}

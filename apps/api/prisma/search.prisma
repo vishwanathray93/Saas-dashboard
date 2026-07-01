@@ -1,0 +1,264 @@
+generator client {
+  provider        = "prisma-client-js"
+  output          = "../src/generated/search"
+  previewFeatures = ["multiSchema"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("SEARCH_DATABASE_URL")
+  schemas  = ["catalog", "config"]
+}
+
+model products {
+  id                  String                              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenant_id           String                              @db.Uuid
+  store_id            String                              @db.Uuid
+  external_product_id String                              @db.VarChar(255)
+  brand_id            String?                             @db.Uuid
+  category_id         String?                             @db.Uuid
+  title               String
+  description         String?
+  handle              String?                             @db.VarChar(255)
+  status              Unsupported("product_status")?      @default(dbgenerated("'Active'::product_status"))
+  availability        Unsupported("availability_status")? @default(dbgenerated("'InStock'::availability_status"))
+  searchable          Boolean?                            @default(true)
+  image_url           String?
+  product_url         String?
+  created_at          DateTime?                           @default(now()) @db.Timestamp(6)
+  updated_at          DateTime?                           @default(now()) @db.Timestamp(6)
+  product_collections product_collections[]
+  product_images      product_images[]
+  product_tags        product_tags[]
+  product_variants    product_variants[]
+  brands              brands?                             @relation(fields: [brand_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  categories          categories?                         @relation(fields: [category_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  pin_rules           pin_rules[]
+
+  @@unique([store_id, external_product_id])
+  @@index([brand_id], map: "idx_products_brand")
+  @@index([category_id], map: "idx_products_category")
+  @@index([store_id], map: "idx_products_store")
+  @@schema("catalog")
+}
+
+model product_variants {
+  id                  String                              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  product_id          String?                             @db.Uuid
+  external_variant_id String?                             @db.VarChar(255)
+  sku                 String?                             @db.VarChar(150)
+  barcode             String?                             @db.VarChar(150)
+  option1             String?                             @db.VarChar(255)
+  option2             String?                             @db.VarChar(255)
+  option3             String?                             @db.VarChar(255)
+  inventory_qty       Int?                                @default(0)
+  availability        Unsupported("availability_status")? @default(dbgenerated("'InStock'::availability_status"))
+  created_at          DateTime?                           @default(now()) @db.Timestamp(6)
+  updated_at          DateTime?                           @default(now()) @db.Timestamp(6)
+  product_prices      product_prices[]
+  products            products?                           @relation(fields: [product_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([product_id], map: "idx_variants_product")
+  @@schema("catalog")
+}
+
+model product_prices {
+  id               String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  variant_id       String?           @db.Uuid
+  currency         String            @db.Char(3)
+  price            Decimal           @db.Decimal(12, 2)
+  compare_at_price Decimal?          @db.Decimal(12, 2)
+  cost_price       Decimal?          @db.Decimal(12, 2)
+  product_variants product_variants? @relation(fields: [variant_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([variant_id, currency])
+  @@schema("catalog")
+}
+
+model categories {
+  id                   String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenant_id            String       @db.Uuid
+  store_id             String       @db.Uuid
+  external_category_id String?      @db.VarChar(255)
+  parent_id            String?      @db.Uuid
+  name                 String       @db.VarChar(255)
+  slug                 String?      @db.VarChar(255)
+  created_at           DateTime?    @default(now()) @db.Timestamp(6)
+  updated_at           DateTime?    @default(now()) @db.Timestamp(6)
+  categories           categories?  @relation("categoriesTocategories", fields: [parent_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  other_categories     categories[] @relation("categoriesTocategories")
+  products             products[]
+
+  @@schema("catalog")
+}
+
+model synonym_groups {
+  id            String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name          String     @unique @db.VarChar(150)
+  language_code String?    @default("en") @db.VarChar(10)
+  enabled       Boolean?   @default(true)
+  created_at    DateTime?  @default(now()) @db.Timestamp(6)
+  synonyms      synonyms[]
+
+  @@schema("config")
+}
+
+model synonyms {
+  id             String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  group_id       String?         @db.Uuid
+  term           String          @db.VarChar(255)
+  synonym        String          @db.VarChar(255)
+  bidirectional  Boolean?        @default(true)
+  synonym_groups synonym_groups? @relation(fields: [group_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([group_id, term, synonym])
+  @@index([term], map: "idx_synonyms_term")
+  @@schema("config")
+}
+
+model brands {
+  id                String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenant_id         String     @db.Uuid
+  store_id          String     @db.Uuid
+  external_brand_id String?    @db.VarChar(255)
+  name              String     @db.VarChar(255)
+  slug              String?    @db.VarChar(255)
+  logo_url          String?
+  created_at        DateTime?  @default(now()) @db.Timestamp(6)
+  updated_at        DateTime?  @default(now()) @db.Timestamp(6)
+  products          products[]
+
+  @@unique([store_id, name])
+  @@schema("catalog")
+}
+
+model collections {
+  id                     String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenant_id              String                @db.Uuid
+  store_id               String                @db.Uuid
+  external_collection_id String?               @db.VarChar(255)
+  name                   String?               @db.VarChar(255)
+  slug                   String?               @db.VarChar(255)
+  created_at             DateTime?             @default(now()) @db.Timestamp(6)
+  updated_at             DateTime?             @default(now()) @db.Timestamp(6)
+  product_collections    product_collections[]
+
+  @@schema("catalog")
+}
+
+model product_collections {
+  product_id    String      @db.Uuid
+  collection_id String      @db.Uuid
+  collections   collections @relation(fields: [collection_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  products      products    @relation(fields: [product_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([product_id, collection_id])
+  @@schema("catalog")
+}
+
+model product_images {
+  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  product_id String?   @db.Uuid
+  image_url  String
+  alt_text   String?
+  position   Int?      @default(1)
+  is_primary Boolean?  @default(false)
+  products   products? @relation(fields: [product_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@schema("catalog")
+}
+
+model product_tags {
+  product_id String   @db.Uuid
+  tag        String   @db.VarChar(100)
+  products   products @relation(fields: [product_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([product_id, tag])
+  @@schema("catalog")
+}
+
+model boost_rules {
+  id           String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  rule_id      String?       @db.Uuid
+  field_name   String?       @db.VarChar(100)
+  field_value  String?
+  boost_score  Decimal?      @default(1.0) @db.Decimal(6, 2)
+  search_rules search_rules? @relation(fields: [rule_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@schema("config")
+}
+
+model bury_rules {
+  id           String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  rule_id      String?       @db.Uuid
+  field_name   String?       @db.VarChar(100)
+  field_value  String?
+  bury_score   Decimal?      @default(1.0) @db.Decimal(6, 2)
+  search_rules search_rules? @relation(fields: [rule_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@schema("config")
+}
+
+model facet_rules {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  facet_name    String?  @unique @db.VarChar(100)
+  display_name  String?  @db.VarChar(150)
+  display_order Int?     @default(0)
+  enabled       Boolean? @default(true)
+
+  @@schema("config")
+}
+
+model pin_rules {
+  id           String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  rule_id      String?       @db.Uuid
+  product_id   String?       @db.Uuid
+  pin_position Int
+  products     products?     @relation(fields: [product_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  search_rules search_rules? @relation(fields: [rule_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@schema("config")
+}
+
+model redirect_rules {
+  id            String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  trigger_query String    @unique @db.VarChar(255)
+  redirect_url  String
+  enabled       Boolean?  @default(true)
+  created_at    DateTime? @default(now()) @db.Timestamp(6)
+
+  @@schema("config")
+}
+
+model search_rules {
+  id             String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name           String?       @db.VarChar(150)
+  priority       Int?          @default(100)
+  condition_json Json
+  enabled        Boolean?      @default(true)
+  boost_rules    boost_rules[]
+  bury_rules     bury_rules[]
+  pin_rules      pin_rules[]
+
+  @@index([priority], map: "idx_search_rules_priority")
+  @@schema("config")
+}
+
+model sorting_profiles {
+  id              String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  profile_name    String?   @unique @db.VarChar(150)
+  sort_definition Json
+  is_default      Boolean?  @default(false)
+  created_at      DateTime? @default(now()) @db.Timestamp(6)
+
+  @@schema("config")
+}
+
+model stop_words {
+  id            String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  language_code String? @default("en") @db.VarChar(10)
+  word          String  @db.VarChar(100)
+
+  @@unique([language_code, word])
+  @@schema("config")
+}
