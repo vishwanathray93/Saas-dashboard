@@ -24,12 +24,10 @@ export function initDashboard(serverData) {
 
   /* ---------------- STATE ---------------- */
   var state={
-    activeStore:'Lumen — Main',
+    activeStore:'Venue Marketplace',
     stores:[
-      {id:1,name:'Lumen — Main',platform:'Shopify',domain:'lumen.myshopify.com',products:4800,status:'Synced',sync:'14m ago',pct:100,bg:'#95BF47',letter:'S'},
-      {id:2,name:'Lumen — EU',platform:'Shopify',domain:'eu.lumen.com',products:3120,status:'Synced',sync:'1h ago',pct:100,bg:'#95BF47',letter:'S'},
-      {id:3,name:'Lumen — Outlet',platform:'Shopify',domain:'outlet.lumen.com',products:0,status:'Syncing',sync:'syncing…',pct:62,bg:'#95BF47',letter:'S'}
-    ],
+      {id:1,name:'Venue Marketplace',platform:'BigCommerce',domain:'venuemarketplace.com',products:4800,status:'Synced',sync:'14m ago',pct:100,bg:'#34313',letter:'B'},
+],
     planSlots:5,
     products:[
       {id:1,name:'Alpine Down Parka',sku:'SKU-APX-0142',cat:'Outerwear',price:189,inv:42,index:'Indexed',updated:'14m ago'},
